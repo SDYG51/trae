@@ -1,0 +1,1280 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>航天文创</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',sans-serif;background:#0a0e27;color:#fff;overflow-x:hidden;}
+::-webkit-scrollbar{display:none;}
+.app-container{max-width:480px;margin:0 auto;position:relative;min-height:100vh;}
+
+.stars-bg{position:fixed;top:0;left:0;right:0;bottom:0;pointer-events:none;z-index:0;overflow:hidden;}
+.star{position:absolute;background:#fff;border-radius:50%;animation:twinkle var(--dur) ease-in-out infinite alternate;}
+@keyframes twinkle{0%{opacity:0.2;transform:scale(0.8);}100%{opacity:1;transform:scale(1.2);}}
+
+.page-content{position:relative;z-index:1;padding:20px;padding-bottom:80px;}
+.page-enter{animation:pageIn 0.3s ease-out;}
+@keyframes pageIn{from{opacity:0;transform:translateY(20px);}to{opacity:1;transform:translateY(0);}}
+
+.card{background:#161b4a;border-radius:12px;overflow:hidden;border:1px solid rgba(0,212,255,0.1);transition:all 0.3s ease;cursor:pointer;}
+.card:hover{border-color:rgba(0,212,255,0.5);box-shadow:0 0 20px rgba(0,212,255,0.15);}
+
+.btn{padding:10px 20px;border-radius:20px;border:none;font-size:14px;cursor:pointer;transition:all 0.2s ease;font-weight:bold;}
+.btn:active{transform:scale(0.95);}
+.btn-primary{background:linear-gradient(135deg,#00d4ff,#7c4dff);color:#fff;}
+.btn-secondary{background:#161b4a;color:#00d4ff;border:1px solid rgba(0,212,255,0.3);}
+
+.modal-overlay{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.6);z-index:1000;display:flex;align-items:flex-end;justify-content:center;animation:fadeIn 0.2s ease;}
+@keyframes fadeIn{from{opacity:0;}to{opacity:1;}}
+.modal-content{width:100%;max-width:480px;max-height:85vh;background:#1a1f4e;border-radius:20px 20px 0 0;padding:24px;overflow-y:auto;animation:slideUp 0.3s ease-out;}
+@keyframes slideUp{from{transform:translateY(100%);}to{transform:translateY(0);}}
+.modal-close{position:absolute;top:16px;right:16px;width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,0.1);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:16px;color:#8b8fa3;}
+
+.scroll-x{display:flex;gap:12px;overflow-x:auto;padding:4px 0;-webkit-overflow-scrolling:touch;}
+.scroll-x::-webkit-scrollbar{display:none;}
+
+.tab-bar{position:fixed;bottom:0;left:0;right:0;display:flex;background:rgba(10,14,39,0.95);backdrop-filter:blur(10px);border-top:1px solid rgba(255,255,255,0.08);padding:6px 0 env(safe-area-inset-bottom);z-index:999;max-width:480px;margin:0 auto;}
+.tab-item{flex:1;text-align:center;padding:6px 0;cursor:pointer;transition:color 0.2s;}
+
+.badge{display:inline-block;font-size:11px;padding:3px 8px;border-radius:4px;}
+
+.input-field{width:100%;padding:10px 16px;border-radius:12px;border:1px solid rgba(0,212,255,0.3);background:#161b4a;color:#fff;font-size:14px;outline:none;transition:border-color 0.2s;}
+.input-field:focus{border-color:#00d4ff;}
+.input-field::placeholder{color:#5a5e72;}
+
+.fab{position:fixed;bottom:90px;right:20px;width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,#00d4ff,#7c4dff);display:flex;align-items:center;justify-content:center;font-size:20px;cursor:pointer;box-shadow:0 4px 20px rgba(0,212,255,0.4);z-index:998;transition:transform 0.2s;color:#fff;}
+.fab:active{transform:scale(0.9);}
+
+.dot-indicator{display:flex;justify-content:center;gap:6px;margin-top:10px;}
+.dot{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,0.3);transition:all 0.3s;}
+.dot.active{width:18px;border-radius:3px;background:#00d4ff;}
+
+.sub-header{display:flex;align-items:center;padding:16px 0;gap:12px;}
+.sub-header .back-btn{width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,0.1);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:14px;color:#8b8fa3;}
+.sub-header .title{font-size:18px;font-weight:bold;color:#00d4ff;}
+
+.grid-2{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;}
+.grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;}
+
+.section-title{font-size:18px;font-weight:bold;color:#fff;margin-bottom:12px;}
+
+.style-chip{padding:8px 16px;border-radius:20px;font-size:13px;cursor:pointer;transition:all 0.2s;white-space:nowrap;}
+.style-chip.active{background:linear-gradient(135deg,#00d4ff,#7c4dff);color:#fff;}
+.style-chip:not(.active){background:#161b4a;color:#8b8fa3;border:1px solid rgba(0,212,255,0.2);}
+
+.tool-btn{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px;cursor:pointer;transition:all 0.2s;}
+.tool-btn:active{transform:scale(0.9);}
+.tool-btn .icon{width:44px;height:44px;border-radius:12px;background:rgba(0,212,255,0.15);display:flex;align-items:center;justify-content:center;font-size:18px;color:#00d4ff;}
+.tool-btn .label{font-size:11px;color:#8b8fa3;}
+
+.setting-item{display:flex;align-items:center;padding:14px 16px;border-bottom:1px solid rgba(255,255,255,0.05);cursor:pointer;}
+.setting-item .icon{margin-right:12px;font-size:18px;width:20px;text-align:center;color:#00d4ff;}
+.setting-item .name{flex:1;font-size:14px;color:#fff;}
+.setting-item .arrow{color:#5a5e72;font-size:12px;}
+
+.role-switch{display:flex;background:#161b4a;border-radius:20px;padding:3px;margin:12px auto;width:fit-content;}
+.role-switch .role-btn{padding:6px 20px;border-radius:18px;font-size:13px;cursor:pointer;transition:all 0.2s;}
+.role-switch .role-btn.active{background:linear-gradient(135deg,#00d4ff,#7c4dff);color:#fff;}
+.role-switch .role-btn:not(.active){color:#8b8fa3;}
+
+.lang-btn{padding:4px 12px;border-radius:12px;font-size:12px;cursor:pointer;transition:all 0.2s;border:1px solid rgba(0,212,255,0.3);background:transparent;color:#00d4ff;}
+.lang-btn:active{transform:scale(0.95);}
+
+.qr-code{width:120px;height:120px;background:#fff;border-radius:8px;display:flex;align-items:center;justify-content:center;margin:0 auto;}
+.qr-code .qr-inner{width:100px;height:100px;background:repeating-conic-gradient(#0a0e27 0% 25%, #fff 0% 50%) 50%/10px 10px;border-radius:4px;}
+
+.progress-bar{height:4px;background:#161b4a;border-radius:2px;overflow:hidden;}
+.progress-bar .fill{height:100%;background:linear-gradient(90deg,#00d4ff,#7c4dff);border-radius:2px;transition:width 0.5s ease;}
+
+.copyright-card{background:#161b4a;border-radius:16px;padding:20px;text-align:center;border:1px solid rgba(0,212,255,0.1);cursor:pointer;transition:all 0.3s;}
+.copyright-card:hover{border-color:rgba(0,212,255,0.5);box-shadow:0 0 20px rgba(0,212,255,0.15);}
+.copyright-card .icon{font-size:36px;margin-bottom:8px;color:#00d4ff;}
+.copyright-card .title{font-size:15px;font-weight:bold;color:#fff;margin-bottom:4px;}
+.copyright-card .desc{font-size:12px;color:#8b8fa3;}
+
+.cert-item{display:flex;align-items:center;padding:14px;background:#161b4a;border-radius:12px;margin-bottom:10px;border:1px solid rgba(0,212,255,0.1);cursor:pointer;transition:all 0.3s;}
+.cert-item:hover{border-color:rgba(0,212,255,0.4);}
+.cert-item .icon{font-size:24px;margin-right:12px;width:28px;text-align:center;color:#00d4ff;}
+.cert-item .info{flex:1;}
+.cert-item .info .name{font-size:14px;color:#fff;}
+.cert-item .info .time{font-size:12px;color:#8b8fa3;margin-top:2px;}
+.cert-item .status{font-size:12px;padding:3px 8px;border-radius:4px;}
+
+.gen-result{width:100%;aspect-ratio:1;border-radius:12px;position:relative;overflow:hidden;}
+.gen-result::before{content:'';position:absolute;width:70%;height:70%;border:1px solid rgba(255,255,255,0.08);border-radius:50%;top:15%;left:15%;animation:rotate3d 20s linear infinite;z-index:1;}
+.gen-result::after{content:'';position:absolute;width:6px;height:6px;background:radial-gradient(circle,rgba(255,255,200,0.9),transparent);border-radius:50%;top:12%;right:18%;box-shadow:0 0 10px rgba(255,255,200,0.5),8px 15px 0 -2px rgba(255,255,255,0.4),25px 8px 0 -2px rgba(255,255,255,0.3),60% 70% 0 -2px rgba(255,255,255,0.5);animation:twinkle 3s ease-in-out infinite alternate;z-index:1;}
+.gen-result .overlay{position:absolute;bottom:0;left:0;right:0;padding:8px;background:linear-gradient(transparent,rgba(0,0,0,0.7));font-size:12px;color:#fff;z-index:3;}
+.gen-result.has-img::before,.gen-result.has-img::after{display:none;}
+
+.space-art-r1{background:radial-gradient(ellipse at 25% 35%,rgba(255,120,50,0.6) 0%,rgba(255,80,30,0.2) 20%,transparent 45%),radial-gradient(circle at 70% 65%,rgba(30,100,255,0.4) 0%,transparent 35%),radial-gradient(circle at 55% 15%,rgba(255,255,200,0.9) 0%,rgba(255,200,100,0.3) 2%,transparent 8%),radial-gradient(circle at 15% 75%,rgba(150,50,200,0.3) 0%,transparent 30%),linear-gradient(180deg,#050a1a 0%,#0d1b3e 50%,#0a0e27 100%);}
+.space-art-r2{background:radial-gradient(circle at 65% 30%,rgba(0,200,255,0.5) 0%,transparent 40%),radial-gradient(circle at 30% 70%,rgba(255,50,100,0.4) 0%,transparent 35%),radial-gradient(circle at 80% 80%,rgba(255,200,50,0.8) 0%,rgba(255,150,30,0.2) 3%,transparent 10%),radial-gradient(circle at 45% 45%,rgba(100,0,200,0.3) 0%,transparent 50%),linear-gradient(135deg,#0a0e27 0%,#1a1f5e 50%,#0d1b3e 100%);}
+.space-art-c1{background:radial-gradient(circle at 40% 40%,rgba(255,100,200,0.6) 0%,transparent 40%),radial-gradient(circle at 70% 60%,rgba(100,200,255,0.5) 0%,transparent 35%),radial-gradient(circle at 20% 80%,rgba(255,255,100,0.4) 0%,transparent 30%),radial-gradient(circle at 85% 20%,rgba(255,180,50,0.7) 0%,rgba(255,150,30,0.2) 3%,transparent 10%),linear-gradient(135deg,#1a0533 0%,#2d1b69 50%,#0f0826 100%);}
+.space-art-c2{background:radial-gradient(circle at 60% 30%,rgba(255,200,50,0.6) 0%,transparent 35%),radial-gradient(circle at 25% 65%,rgba(50,255,150,0.5) 0%,transparent 40%),radial-gradient(circle at 80% 75%,rgba(255,100,150,0.4) 0%,transparent 30%),radial-gradient(circle at 50% 50%,rgba(200,100,255,0.3) 0%,transparent 45%),linear-gradient(180deg,#1a0a2e 0%,#2a1050 50%,#150830 100%);}
+.space-art-t1{background:repeating-linear-gradient(0deg,transparent,transparent 19px,rgba(0,212,255,0.05) 19px,rgba(0,212,255,0.05) 20px),repeating-linear-gradient(90deg,transparent,transparent 19px,rgba(0,212,255,0.05) 19px,rgba(0,212,255,0.05) 20px),radial-gradient(circle at 50% 50%,rgba(0,212,255,0.15) 0%,transparent 50%),radial-gradient(circle at 30% 30%,rgba(0,255,200,0.3) 0%,transparent 20%),radial-gradient(circle at 70% 70%,rgba(124,77,255,0.3) 0%,transparent 20%),linear-gradient(180deg,#020510 0%,#0a0f20 50%,#020510 100%);}
+.space-art-t2{background:repeating-linear-gradient(45deg,transparent,transparent 14px,rgba(0,212,255,0.03) 14px,rgba(0,212,255,0.03) 15px),radial-gradient(circle at 40% 60%,rgba(0,255,136,0.4) 0%,transparent 30%),radial-gradient(circle at 65% 35%,rgba(0,212,255,0.3) 0%,transparent 25%),radial-gradient(circle at 20% 20%,rgba(0,212,255,0.8) 0%,rgba(0,212,255,0.2) 2%,transparent 6%),linear-gradient(135deg,#020812 0%,#0a1628 50%,#020812 100%);}
+.space-art-i1{background:radial-gradient(ellipse at 50% 50%,rgba(80,80,80,0.4) 0%,transparent 50%),radial-gradient(circle at 30% 40%,rgba(60,60,60,0.5) 0%,transparent 40%),radial-gradient(circle at 70% 60%,rgba(40,40,40,0.3) 0%,transparent 35%),radial-gradient(circle at 80% 20%,rgba(200,200,200,0.6) 0%,rgba(150,150,150,0.2) 2%,transparent 8%),linear-gradient(180deg,#1a1a1a 0%,#2d2d2d 30%,#1a1a1a 60%,#0d0d0d 100%);}
+.space-art-i2{background:radial-gradient(ellipse at 40% 60%,rgba(100,90,80,0.4) 0%,transparent 45%),radial-gradient(circle at 65% 35%,rgba(80,70,60,0.3) 0%,transparent 35%),radial-gradient(circle at 25% 25%,rgba(120,110,100,0.2) 0%,transparent 30%),radial-gradient(circle at 75% 75%,rgba(180,170,160,0.5) 0%,rgba(140,130,120,0.15) 2%,transparent 7%),linear-gradient(135deg,#1c1915 0%,#2a2520 50%,#1c1915 100%);}
+
+.work-card-art{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;}
+.work-card-art i{position:relative;z-index:2;color:rgba(255,255,255,0.9);filter:drop-shadow(0 0 6px rgba(0,212,255,0.4));}
+.work-card-art::before{content:'';position:absolute;width:100%;height:100%;background:radial-gradient(circle at 30% 70%,rgba(255,255,255,0.05) 0%,transparent 50%),radial-gradient(circle at 70% 30%,rgba(0,212,255,0.08) 0%,transparent 40%);z-index:1;}
+.work-card-art::after{content:'';position:absolute;width:60%;height:60%;border:1px solid rgba(255,255,255,0.06);border-radius:50%;top:20%;left:20%;animation:rotate3d 25s linear infinite;z-index:1;}
+
+.work-detail-art{border-radius:12px;display:flex;align-items:center;justify-content:center;margin-bottom:16px;position:relative;overflow:hidden;}
+.work-detail-art i{font-size:56px;position:relative;z-index:2;color:rgba(255,255,255,0.9);filter:drop-shadow(0 0 10px rgba(0,212,255,0.5));}
+.work-detail-art::before{content:'';position:absolute;width:100%;height:100%;background:radial-gradient(circle at 30% 70%,rgba(255,255,255,0.05) 0%,transparent 50%),radial-gradient(circle at 70% 30%,rgba(0,212,255,0.08) 0%,transparent 40%);z-index:1;}
+.work-detail-art::after{content:'';position:absolute;width:50%;height:50%;border:1px solid rgba(255,255,255,0.06);border-radius:50%;top:25%;left:25%;animation:rotate3d 25s linear infinite;z-index:1;}
+
+.model-3d-view{width:100%;height:280px;border-radius:16px;background:radial-gradient(circle at 50% 50%,#1a237e,#0a0e27);display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;}
+.model-3d-orbit{position:absolute;border-radius:50%;border:1px solid rgba(0,212,255,0.15);}
+.model-3d-orbit-1{width:180px;height:180px;animation:rotate3d 10s linear infinite;}
+.model-3d-orbit-2{width:240px;height:240px;border-style:dashed;border-color:rgba(124,77,255,0.12);animation:rotate3d 15s linear infinite reverse;}
+.model-3d-orbit-3{width:130px;height:130px;border-color:rgba(0,212,255,0.2);animation:rotate3d 8s linear infinite;transform:rotateX(60deg);}
+.model-3d-glow{position:absolute;width:100px;height:100px;background:radial-gradient(circle,rgba(0,212,255,0.25),transparent);border-radius:50%;animation:pulse-glow 2s ease-in-out infinite alternate;}
+.model-3d-icon{font-size:60px;position:relative;z-index:2;color:rgba(255,255,255,0.9);filter:drop-shadow(0 0 12px rgba(0,212,255,0.6));}
+@keyframes pulse-glow{0%{opacity:0.5;transform:scale(0.9);}100%{opacity:1;transform:scale(1.1);}}
+@keyframes rotate3d{from{transform:rotate(0deg);}to{transform:rotate(360deg);}}
+
+.drawer-overlay{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.5);z-index:1001;animation:fadeIn 0.2s ease;}
+.drawer-content{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;background:#1a1f4e;border-radius:20px 20px 0 0;padding:24px;max-height:60vh;overflow-y:auto;animation:slideUp 0.3s ease-out;z-index:1002;}
+
+.entry-icon{font-size:22px;color:#00d4ff;margin-bottom:2px;}
+.profile-avatar{width:72px;height:72px;border-radius:50%;background:linear-gradient(135deg,#00d4ff,#7c4dff);margin:0 auto;display:flex;align-items:center;justify-content:center;font-size:28px;color:#fff;}
+.profile-func-icon{font-size:22px;color:#00d4dff;}
+
+.skeleton{background:linear-gradient(90deg,#161b4a 25%,#1e2460 50%,#161b4a 75%);background-size:200% 100%;animation:shimmer 1.5s ease-in-out infinite;}
+@keyframes shimmer{0%{background-position:200% 0;}100%{background-position:-200% 0;}}
+
+.img-slot{position:relative;overflow:hidden;}
+.img-slot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity 0.3s ease;}
+.img-slot .skeleton{position:absolute;inset:0;z-index:1;}
+.img-slot .img-error{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;z-index:2;}
+
+.banner-img-slot{position:relative;overflow:hidden;border-radius:16px;}
+.banner-img-slot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;}
+.banner-img-slot .skeleton{position:absolute;inset:0;z-index:1;}
+.banner-overlay{position:absolute;inset:0;background:linear-gradient(transparent 30%,rgba(0,0,0,0.7));z-index:1;border-radius:16px;}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="stars-bg">
+    <div v-for="s in stars" :key="s.id" class="star" :style="{left:s.x+'%',top:s.y+'%',width:s.size+'px',height:s.size+'px','--dur':s.dur+'s',animationDelay:s.delay+'s'}"></div>
+  </div>
+
+  <div class="app-container">
+
+    <!-- HOME -->
+    <div v-if="currentTab==='home'" class="page-content page-enter">
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:16px 0 20px;">
+        <div>
+          <div style="font-size:28px;font-weight:bold;color:#00d4ff;"><i class="fa-solid fa-rocket" style="margin-right:6px;"></i>{{ t('appTitle') }}</div>
+          <div style="font-size:13px;color:#8b8fa3;margin-top:4px;">{{ t('appSlogan') }}</div>
+        </div>
+        <div style="display:flex;gap:6px;">
+          <button class="lang-btn" @click="toggleVisualMode" :title="visualMode==='realistic'?t('visualMinimal'):t('visualRealistic')">
+            <i :class="visualMode==='realistic'?'fa-solid fa-image':'fa-solid fa-shapes'" style="margin-right:3px;"></i>
+            {{ visualMode==='realistic' ? t('visualRealistic') : t('visualMinimal') }}
+          </button>
+          <button class="lang-btn" @click="toggleLang">{{ lang==='zh'?'EN':'中' }}</button>
+        </div>
+      </div>
+
+      <div style="position:relative;">
+        <div class="scroll-x" style="scroll-snap-type:x mandatory;">
+          <div v-for="(b,i) in banners" :key="i" style="min-width:calc(100% - 20px);height:150px;border-radius:16px;padding:24px;display:flex;flex-direction:column;justify-content:flex-end;scroll-snap-align:start;flex-shrink:0;position:relative;overflow:hidden;">
+            <template v-if="visualMode==='realistic'">
+              <div v-if="!imageLoaded['banner_'+i] && !imageError['banner_'+i]" class="skeleton" style="position:absolute;inset:0;border-radius:16px;"></div>
+              <img v-if="!imageError['banner_'+i]" v-show="imageLoaded['banner_'+i]" :src="getImgSrc(b.imagePrompt,'landscape_16_9')" @load="onImageLoad('banner_'+i)" @error="onImageError('banner_'+i)" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:16px;">
+              <div v-if="imageError['banner_'+i]" :style="{position:'absolute',inset:0,background:b.bg,borderRadius:'16px'}"></div>
+            </template>
+            <div v-else :style="{position:'absolute',inset:0,background:b.bg,borderRadius:'16px'}"></div>
+            <div class="banner-overlay"></div>
+            <div style="position:relative;z-index:2;">
+              <div style="font-size:22px;font-weight:bold;color:#fff;">{{ t('banner'+i+'Title') }}</div>
+              <div style="font-size:13px;color:rgba(255,255,255,0.7);margin-top:4px;">{{ t('banner'+i+'Desc') }}</div>
+            </div>
+          </div>
+        </div>
+        <div class="dot-indicator">
+          <div v-for="(b,i) in banners" :key="i" class="dot" :class="{active:bannerIdx===i}" @click="bannerIdx=i"></div>
+        </div>
+      </div>
+
+      <div style="margin-top:24px;">
+        <div class="section-title">{{ t('quickEntry') }}</div>
+        <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:10px;">
+          <div v-for="e in entries" :key="e.key" class="card" style="text-align:center;padding:14px 4px;" @click="handleEntry(e)">
+            <div class="entry-icon"><i :class="e.icon"></i></div>
+            <div style="font-size:11px;color:#8b8fa3;margin-top:6px;">{{ t('entry_'+e.key) }}</div>
+          </div>
+        </div>
+      </div>
+
+      <div style="margin-top:24px;">
+        <div class="section-title">{{ t('featured') }}</div>
+        <div class="scroll-x">
+          <div v-for="w in works" :key="w.id" class="card" style="min-width:160px;flex-shrink:0;" @click="openWorkDetail(w)">
+            <div class="img-slot" style="height:120px;">
+              <template v-if="visualMode==='realistic'">
+                <div v-if="!imageLoaded['work_'+w.id] && !imageError['work_'+w.id]" class="skeleton"></div>
+                <img v-if="!imageError['work_'+w.id]" v-show="imageLoaded['work_'+w.id]" :src="getImgSrc(w.imagePrompt,'square')" @load="onImageLoad('work_'+w.id)" @error="onImageError('work_'+w.id)">
+                <div v-if="imageError['work_'+w.id]" class="img-error" :style="{background:w.bg}">
+                  <i :class="w.icon" style="font-size:32px;color:rgba(255,255,255,0.7);"></i>
+                </div>
+              </template>
+              <div v-else class="work-card-art" style="height:100%;font-size:32px;" :style="{background:w.bg}"><i :class="w.icon"></i></div>
+            </div>
+            <div style="padding:10px;">
+              <div style="font-size:13px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ w.title }}</div>
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px;">
+                <span style="font-size:11px;color:#8b8fa3;">{{ w.author }}</span>
+                <span class="badge" :style="{color:w.priceColor,background:w.priceBg}">{{ w.price }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div style="margin-top:24px;">
+        <div class="section-title">{{ t('hotTemplates') }}</div>
+        <div class="scroll-x">
+          <div v-for="tp in hotTemplates" :key="tp.id" class="card" style="min-width:130px;flex-shrink:0;text-align:center;padding:16px 10px;" @click="openWorkDetail(tp)">
+            <div class="img-slot" style="height:80px;">
+              <template v-if="visualMode==='realistic'">
+                <div v-if="!imageLoaded['ht_'+tp.id] && !imageError['ht_'+tp.id]" class="skeleton"></div>
+                <img v-if="!imageError['ht_'+tp.id]" v-show="imageLoaded['ht_'+tp.id]" :src="getImgSrc(tp.imagePrompt,'square')" @load="onImageLoad('ht_'+tp.id)" @error="onImageError('ht_'+tp.id)">
+                <div v-if="imageError['ht_'+tp.id]" class="img-error" :style="{background:tp.bg}">
+                  <i :class="tp.icon" style="font-size:28px;color:rgba(255,255,255,0.7);"></i>
+                </div>
+              </template>
+              <div v-else class="work-card-art" style="height:100%;font-size:28px;" :style="{background:tp.bg}"><i :class="tp.icon"></i></div>
+            </div>
+            <div style="font-size:13px;color:#fff;margin-top:8px;">{{ tp.title }}</div>
+            <div style="font-size:11px;color:#8b8fa3;margin-top:4px;">{{ tp.useCount }} {{ t('uses') }}</div>
+          </div>
+        </div>
+      </div>
+
+      <div style="margin-top:24px;">
+        <div class="section-title">{{ t('hotActivities') }}</div>
+        <div v-for="act in activities" :key="act.id" class="card" style="padding:16px;margin-bottom:10px;display:flex;align-items:center;gap:14px;" @click="openActivityDetail(act)">
+          <div style="font-size:28px;color:#00d4ff;width:36px;text-align:center;"><i :class="act.icon"></i></div>
+          <div style="flex:1;">
+            <div style="font-size:14px;font-weight:bold;color:#fff;">{{ act.title }}</div>
+            <div style="font-size:12px;color:#8b8fa3;margin-top:4px;">{{ act.desc }}</div>
+            <div style="font-size:11px;color:#00d4ff;margin-top:4px;">{{ act.time }}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- WORKSHOP -->
+    <div v-if="currentTab==='workshop'" class="page-content page-enter">
+      <div v-if="!workshopSub">
+        <div style="font-size:24px;font-weight:bold;color:#00d4ff;margin-bottom:20px;">{{ t('workshop') }}</div>
+        <div v-for="tool in tools" :key="tool.key" class="card" style="padding:20px;margin-bottom:12px;" @click="workshopSub=tool.key">
+          <div style="display:flex;align-items:center;gap:16px;">
+            <div style="font-size:36px;color:#00d4ff;width:50px;text-align:center;"><i :class="tool.icon"></i></div>
+            <div style="flex:1;">
+              <div style="font-size:18px;font-weight:bold;color:#fff;">{{ t('tool_'+tool.key) }}</div>
+              <div style="font-size:13px;color:rgba(255,255,255,0.7);margin-top:4px;">{{ t('tool_'+tool.key+'_desc') }}</div>
+            </div>
+            <i class="fa-solid fa-chevron-right" style="color:#5a5e72;font-size:14px;"></i>
+          </div>
+        </div>
+      </div>
+
+      <!-- AI Creation Sub -->
+      <div v-if="workshopSub==='ai'" class="page-enter">
+        <div class="sub-header">
+          <div class="back-btn" @click="workshopSub=''"><i class="fa-solid fa-chevron-left"></i></div>
+          <div class="title">{{ t('tool_ai') }}</div>
+        </div>
+        <div style="background:#161b4a;border-radius:16px;padding:16px;margin-bottom:16px;">
+          <textarea class="input-field" v-model="aiPrompt" :placeholder="t('aiPromptPlaceholder')" style="min-height:80px;resize:none;margin-bottom:12px;"></textarea>
+          <div style="margin-bottom:12px;">
+            <div style="font-size:13px;color:#8b8fa3;margin-bottom:8px;">{{ t('styleSelect') }}</div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <span v-for="s in aiStyles" :key="s.key" class="style-chip" :class="{active:aiStyle===s.key}" @click="aiStyle=s.key"><i :class="s.icon" style="margin-right:4px;font-size:12px;"></i>{{ t('style_'+s.key) }}</span>
+            </div>
+          </div>
+          <button class="btn btn-primary" style="width:100%;" @click="generateAI" :disabled="aiGenerating">
+            {{ aiGenerating ? t('generating') : t('generate') }}
+          </button>
+          <div v-if="aiGenerating" class="progress-bar" style="margin-top:10px;"><div class="fill" :style="{width:aiProgress+'%'}"></div></div>
+        </div>
+        <div v-if="aiResults.length" style="margin-bottom:16px;">
+          <div class="section-title">{{ t('genResults') }}</div>
+          <div class="grid-2">
+            <div v-for="(r,i) in aiResults" :key="i" class="card" @click="openWorkDetail(r)">
+              <div class="gen-result" :class="[visualMode==='minimal'?r.spaceArtClass:'', visualMode==='realistic'&&r.imageUrl?'has-img':'']">
+                <template v-if="visualMode==='realistic' && r.imageUrl">
+                  <div v-if="!imageLoaded['ai_'+i] && !imageError['ai_'+i]" class="skeleton" style="position:absolute;inset:0;z-index:4;"></div>
+                  <img v-if="!imageError['ai_'+i]" v-show="imageLoaded['ai_'+i]" :src="r.imageUrl" @load="onImageLoad('ai_'+i)" @error="onImageError('ai_'+i)" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:3;">
+                  <div v-if="imageError['ai_'+i]" :style="{position:'absolute',inset:0,background:r.bg,display:'flex',alignItems:'center',justifyContent:'center',zIndex:3}">
+                    <i :class="r.icon" style="font-size:32px;color:rgba(255,255,255,0.7);"></i>
+                  </div>
+                </template>
+                <div class="overlay">{{ t('style_'+r.style) }}</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div v-if="aiHistory.length">
+          <div class="section-title">{{ t('aiHistory') }}</div>
+          <div class="grid-3">
+            <div v-for="(h,i) in aiHistory" :key="i" class="card" style="aspect-ratio:1;position:relative;overflow:hidden;border-radius:12px;" @click="openWorkDetail(h)">
+              <template v-if="visualMode==='realistic' && h.imageUrl">
+                <div v-if="!imageLoaded['aih_'+i] && !imageError['aih_'+i]" class="skeleton" style="position:absolute;inset:0;"></div>
+                <img v-if="!imageError['aih_'+i]" v-show="imageLoaded['aih_'+i]" :src="h.imageUrl" @load="onImageLoad('aih_'+i)" @error="onImageError('aih_'+i)" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;">
+                <div v-if="imageError['aih_'+i]" :class="h.spaceArtClass" style="position:absolute;inset:0;"></div>
+              </template>
+              <div v-else :class="h.spaceArtClass" style="position:absolute;inset:0;"></div>
+              <div style="position:absolute;bottom:0;left:0;right:0;padding:4px 6px;background:linear-gradient(transparent,rgba(0,0,0,0.5));font-size:10px;color:rgba(255,255,255,0.7);z-index:5;">{{ t('style_'+h.style) }}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3D Editor Sub -->
+      <div v-if="workshopSub==='3d'" class="page-enter">
+        <div class="sub-header">
+          <div class="back-btn" @click="workshopSub=''"><i class="fa-solid fa-chevron-left"></i></div>
+          <div class="title">{{ t('tool_3d') }}</div>
+        </div>
+        <div class="model-3d-view">
+          <template v-if="visualMode==='realistic'">
+            <div v-if="!imageLoaded['model_3d'] && !imageError['model_3d']" class="skeleton" style="position:absolute;inset:0;border-radius:16px;z-index:3;"></div>
+            <img v-if="!imageError['model_3d']" v-show="imageLoaded['model_3d']" :src="getImgSrc(model3dPrompt,'square')" @load="onImageLoad('model_3d')" @error="onImageError('model_3d')" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:16px;z-index:2;">
+            <template v-if="imageError['model_3d']">
+              <div class="model-3d-orbit model-3d-orbit-1"></div>
+              <div class="model-3d-orbit model-3d-orbit-2"></div>
+              <div class="model-3d-orbit model-3d-orbit-3"></div>
+              <div class="model-3d-glow"></div>
+              <i :class="selectedModel?.icon || 'fa-solid fa-satellite'" class="model-3d-icon"></i>
+            </template>
+          </template>
+          <template v-else>
+            <div class="model-3d-orbit model-3d-orbit-1"></div>
+            <div class="model-3d-orbit model-3d-orbit-2"></div>
+            <div class="model-3d-orbit model-3d-orbit-3"></div>
+            <div class="model-3d-glow"></div>
+            <i :class="selectedModel?.icon || 'fa-solid fa-satellite'" class="model-3d-icon"></i>
+          </template>
+        </div>
+        <div style="display:flex;justify-content:center;gap:16px;margin-top:16px;">
+          <div v-for="tb in editorTools" :key="tb.key" class="tool-btn" @click="handleEditorTool(tb.key)">
+            <div class="icon"><i :class="tb.icon"></i></div>
+            <div class="label">{{ t('edTool_'+tb.key) }}</div>
+          </div>
+        </div>
+        <button class="btn btn-secondary" style="width:100%;margin-top:16px;" @click="showModelDrawer=true">{{ t('selectModel') }}</button>
+      </div>
+
+      <!-- Template Library Sub -->
+      <div v-if="workshopSub==='template'" class="page-enter">
+        <div class="sub-header">
+          <div class="back-btn" @click="workshopSub=''"><i class="fa-solid fa-chevron-left"></i></div>
+          <div class="title">{{ t('tool_template') }}</div>
+        </div>
+        <input class="input-field" :placeholder="t('searchTemplate')" style="margin-bottom:12px;">
+        <div class="scroll-x" style="margin-bottom:16px;">
+          <span v-for="c in tplCategories" :key="c" class="style-chip" :class="{active:tplCat===c}" @click="tplCat=c">{{ t('tplCat_'+c) }}</span>
+        </div>
+        <div class="grid-2">
+          <div v-for="tp in filteredTemplates" :key="tp.id" class="card" @click="openTemplatePreview(tp)">
+            <div class="img-slot" style="height:100px;">
+              <template v-if="visualMode==='realistic'">
+                <div v-if="!imageLoaded['tpl_'+tp.id] && !imageError['tpl_'+tp.id]" class="skeleton"></div>
+                <img v-if="!imageError['tpl_'+tp.id]" v-show="imageLoaded['tpl_'+tp.id]" :src="getImgSrc(tp.imagePrompt,'square')" @load="onImageLoad('tpl_'+tp.id)" @error="onImageError('tpl_'+tp.id)">
+                <div v-if="imageError['tpl_'+tp.id]" class="img-error" :style="{background:tp.bg}">
+                  <i :class="tp.icon" style="font-size:28px;color:rgba(255,255,255,0.7);"></i>
+                </div>
+              </template>
+              <div v-else class="work-card-art" style="height:100%;font-size:28px;" :style="{background:tp.bg}"><i :class="tp.icon"></i></div>
+            </div>
+            <div style="padding:10px;">
+              <div style="font-size:13px;color:#fff;">{{ tp.title }}</div>
+              <div style="font-size:11px;color:#8b8fa3;margin-top:4px;">{{ tp.useCount }} {{ t('uses') }}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MARKET -->
+    <div v-if="currentTab==='market'" class="page-content page-enter">
+      <div style="font-size:24px;font-weight:bold;color:#00d4ff;margin-bottom:16px;">{{ t('market') }}</div>
+      <input class="input-field" :placeholder="t('searchMarket')" style="margin-bottom:12px;">
+      <div class="scroll-x" style="margin-bottom:12px;">
+        <span v-for="c in categories" :key="c" class="style-chip" :class="{active:activeCat===c}" @click="activeCat=c">{{ t('cat_'+c) }}</span>
+      </div>
+      <div style="display:flex;gap:8px;margin-bottom:16px;">
+        <span v-for="s in sortOptions" :key="s.key" class="style-chip" :class="{active:sortBy===s.key}" @click="sortBy=s.key" style="font-size:12px;padding:5px 12px;">{{ t('sort_'+s.key) }}</span>
+      </div>
+      <div class="grid-2">
+        <div v-for="w in filteredMarketWorks" :key="w.id" class="card" @click="openWorkDetail(w)">
+          <div class="img-slot" style="height:120px;">
+            <template v-if="visualMode==='realistic'">
+              <div v-if="!imageLoaded['mkt_'+w.id] && !imageError['mkt_'+w.id]" class="skeleton"></div>
+              <img v-if="!imageError['mkt_'+w.id]" v-show="imageLoaded['mkt_'+w.id]" :src="getImgSrc(w.imagePrompt,'square')" @load="onImageLoad('mkt_'+w.id)" @error="onImageError('mkt_'+w.id)">
+              <div v-if="imageError['mkt_'+w.id]" class="img-error" :style="{background:w.bg}">
+                <i :class="w.icon" style="font-size:32px;color:rgba(255,255,255,0.7);"></i>
+              </div>
+            </template>
+            <div v-else class="work-card-art" style="height:100%;font-size:32px;" :style="{background:w.bg}"><i :class="w.icon"></i></div>
+          </div>
+          <div style="padding:10px;">
+            <div style="font-size:13px;color:#fff;">{{ w.title }}</div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px;">
+              <span style="font-size:11px;color:#8b8fa3;">{{ w.author }}</span>
+              <span class="badge" :style="{color:w.priceColor,background:w.priceBg}">{{ w.price }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="fab" @click="showPublishModal=true"><i class="fa-solid fa-plus"></i></div>
+    </div>
+
+    <!-- CHALLENGE -->
+    <div v-if="currentTab==='challenge'" class="page-content page-enter">
+      <div style="font-size:24px;font-weight:bold;color:#00d4ff;margin-bottom:16px;">{{ t('challenge') }}</div>
+      <div style="display:flex;gap:8px;margin-bottom:16px;">
+        <span v-for="s in challengeStatuses" :key="s.key" class="style-chip" :class="{active:challengeFilter===s.key}" @click="challengeFilter=s.key">{{ t('chStatus_'+s.key) }}</span>
+      </div>
+      <div v-for="ch in filteredChallenges" :key="ch.id" class="card" style="margin-bottom:12px;" @click="openChallengeDetail(ch)">
+        <div class="img-slot" style="height:100px;">
+          <template v-if="visualMode==='realistic'">
+            <div v-if="!imageLoaded['ch_'+ch.id] && !imageError['ch_'+ch.id]" class="skeleton"></div>
+            <img v-if="!imageError['ch_'+ch.id]" v-show="imageLoaded['ch_'+ch.id]" :src="getImgSrc(ch.imagePrompt,'square')" @load="onImageLoad('ch_'+ch.id)" @error="onImageError('ch_'+ch.id)">
+            <div v-if="imageError['ch_'+ch.id]" class="img-error" :style="{background:ch.bg}">
+              <i :class="ch.icon" style="font-size:32px;color:rgba(255,255,255,0.7);"></i>
+            </div>
+          </template>
+          <div v-else class="work-card-art" style="height:100%;font-size:32px;" :style="{background:ch.bg}"><i :class="ch.icon"></i></div>
+        </div>
+        <div style="padding:14px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span style="font-size:16px;font-weight:bold;color:#fff;">{{ ch.title }}</span>
+            <span class="badge" :style="{color:ch.statusColor,background:ch.statusBg}">{{ t('chStatus_'+ch.status) }}</span>
+          </div>
+          <div style="font-size:12px;color:#8b8fa3;margin-top:6px;"><i class="fa-solid fa-users" style="margin-right:2px;"></i> {{ ch.participants }}{{ t('peopleJoined') }} · <i class="fa-solid fa-coins" style="margin-right:2px;"></i> ¥{{ ch.prize }}</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PROFILE -->
+    <div v-if="currentTab==='profile'" class="page-content page-enter">
+      <div style="text-align:center;padding:30px 0;">
+        <div class="profile-avatar"><i class="fa-solid fa-user-astronaut"></i></div>
+        <div style="font-size:18px;font-weight:bold;color:#fff;margin-top:12px;">{{ t('creatorName') }}</div>
+        <div class="role-switch" style="margin-top:10px;">
+          <div class="role-btn" :class="{active:userRole==='designer'}" @click="userRole='designer'">{{ t('roleDesigner') }}</div>
+          <div class="role-btn" :class="{active:userRole==='brand'}" @click="userRole='brand'">{{ t('roleBrand') }}</div>
+        </div>
+      </div>
+      <div class="grid-3" style="margin-bottom:20px;">
+        <div style="text-align:center;padding:14px;background:#161b4a;border-radius:12px;">
+          <div style="font-size:20px;font-weight:bold;color:#00d4ff;">12</div>
+          <div style="font-size:12px;color:#8b8fa3;margin-top:4px;">{{ t('statWorks') }}</div>
+        </div>
+        <div style="text-align:center;padding:14px;background:#161b4a;border-radius:12px;">
+          <div style="font-size:20px;font-weight:bold;color:#00d4ff;">¥2.8w</div>
+          <div style="font-size:12px;color:#8b8fa3;margin-top:4px;">{{ t('statSales') }}</div>
+        </div>
+        <div style="text-align:center;padding:14px;background:#161b4a;border-radius:12px;">
+          <div style="font-size:20px;font-weight:bold;color:#00d4ff;">1.2k</div>
+          <div style="font-size:12px;color:#8b8fa3;margin-top:4px;">{{ t('statLikes') }}</div>
+        </div>
+      </div>
+      <div class="grid-3" style="margin-bottom:20px;">
+        <div v-for="f in profileFunctions" :key="f.key" class="card" style="text-align:center;padding:16px 8px;" @click="handleProfileFunc(f)">
+          <div class="profile-func-icon"><i :class="f.icon"></i></div>
+          <div style="font-size:12px;color:#8b8fa3;margin-top:6px;">{{ t('pf_'+f.key) }}</div>
+        </div>
+      </div>
+      <div style="background:#161b4a;border-radius:12px;overflow:hidden;margin-bottom:16px;">
+        <div v-for="s in settingItems" :key="s.key" class="setting-item" @click="handleSetting(s)">
+          <span class="icon"><i :class="s.icon"></i></span>
+          <span class="name">{{ t('setting_'+s.key) }}</span>
+          <span class="arrow"><i class="fa-solid fa-chevron-right"></i></span>
+        </div>
+      </div>
+      <button class="btn" style="width:100%;background:#2a1a1a;color:#ff5252;border:1px solid rgba(255,82,82,0.3);" @click="showLogoutConfirm=true">{{ t('logout') }}</button>
+    </div>
+
+    <!-- AR EXPERIENCE PAGE -->
+    <div v-if="currentTab==='ar'" class="page-content page-enter">
+      <div class="sub-header">
+        <div class="back-btn" @click="currentTab='home'"><i class="fa-solid fa-chevron-left"></i></div>
+        <div class="title">{{ t('arExperience') }}</div>
+      </div>
+      <div style="background:#161b4a;border-radius:16px;padding:20px;margin-bottom:16px;text-align:center;">
+        <div style="font-size:48px;margin-bottom:12px;color:#00d4ff;"><i class="fa-solid fa-vr-cardboard"></i></div>
+        <div style="font-size:14px;color:#8b8fa3;margin-bottom:12px;">{{ t('arUploadHint') }}</div>
+        <button class="btn btn-primary" @click="simulateARUpload">{{ t('uploadModel') }}</button>
+      </div>
+      <div v-if="arPreview" style="margin-bottom:16px;">
+        <div class="section-title">{{ t('arPreview') }}</div>
+        <div class="model-3d-view" style="height:200px;">
+          <template v-if="visualMode==='realistic'">
+            <div v-if="!imageLoaded['ar_preview'] && !imageError['ar_preview']" class="skeleton" style="position:absolute;inset:0;border-radius:16px;z-index:3;"></div>
+            <img v-if="!imageError['ar_preview']" v-show="imageLoaded['ar_preview']" :src="getImgSrc(arPreviewPrompt,'square')" @load="onImageLoad('ar_preview')" @error="onImageError('ar_preview')" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:16px;z-index:2;">
+            <template v-if="imageError['ar_preview']">
+              <div class="model-3d-orbit model-3d-orbit-1"></div>
+              <div class="model-3d-glow"></div>
+              <i :class="arPreview.icon" class="model-3d-icon" style="font-size:48px;"></i>
+            </template>
+          </template>
+          <template v-else>
+            <div class="model-3d-orbit model-3d-orbit-1"></div>
+            <div class="model-3d-glow"></div>
+            <i :class="arPreview.icon" class="model-3d-icon" style="font-size:48px;"></i>
+          </template>
+        </div>
+      </div>
+      <div v-if="arLinks.length" style="margin-bottom:16px;">
+        <div class="section-title">{{ t('arLinks') }}</div>
+        <div v-for="(lk,i) in arLinks" :key="i" class="card" style="padding:14px;margin-bottom:10px;">
+          <div style="display:flex;align-items:center;gap:12px;">
+            <div style="font-size:20px;color:#00d4ff;width:24px;text-align:center;"><i :class="lk.icon"></i></div>
+            <div style="flex:1;">
+              <div style="font-size:13px;color:#fff;">{{ lk.name }}</div>
+              <div style="font-size:11px;color:#00d4ff;margin-top:2px;">{{ lk.url }}</div>
+            </div>
+            <button class="btn btn-secondary" style="padding:5px 10px;font-size:11px;" @click="copyText(lk.url)">{{ t('copy') }}</button>
+          </div>
+        </div>
+      </div>
+      <div v-if="arQRVisible" style="background:#161b4a;border-radius:16px;padding:20px;text-align:center;margin-bottom:16px;">
+        <div class="section-title" style="text-align:center;">{{ t('qrCode') }}</div>
+        <div class="qr-code"><div class="qr-inner"></div></div>
+        <div style="font-size:12px;color:#8b8fa3;margin-top:10px;">{{ t('scanToAR') }}</div>
+      </div>
+      <div v-if="arEmbedCode" style="margin-bottom:16px;">
+        <div class="section-title">{{ t('embedCode') }}</div>
+        <div style="background:#0a0e27;border-radius:12px;padding:14px;font-size:12px;color:#00d4ff;word-break:break-all;font-family:monospace;">{{ arEmbedCode }}</div>
+        <button class="btn btn-secondary" style="margin-top:8px;padding:6px 14px;font-size:12px;" @click="copyText(arEmbedCode)">{{ t('copyCode') }}</button>
+      </div>
+    </div>
+
+    <!-- COPYRIGHT PAGE -->
+    <div v-if="currentTab==='copyright'" class="page-content page-enter">
+      <div class="sub-header">
+        <div class="back-btn" @click="currentTab='home'"><i class="fa-solid fa-chevron-left"></i></div>
+        <div class="title">{{ t('copyright') }}</div>
+      </div>
+      <div class="grid-3" style="margin-bottom:20px;">
+        <div v-for="cf in copyrightFuncs" :key="cf.key" class="copyright-card" @click="handleCopyrightFunc(cf)">
+          <div class="icon"><i :class="cf.icon"></i></div>
+          <div class="title">{{ t('cpFunc_'+cf.key) }}</div>
+          <div class="desc">{{ t('cpFunc_'+cf.key+'_desc') }}</div>
+        </div>
+      </div>
+      <div class="section-title">{{ t('myCerts') }}</div>
+      <div v-for="cert in certList" :key="cert.id" class="cert-item" @click="openCertDetail(cert)">
+        <div class="icon"><i :class="cert.icon"></i></div>
+        <div class="info">
+          <div class="name">{{ cert.name }}</div>
+          <div class="time">{{ cert.time }}</div>
+        </div>
+        <div class="status" :style="{color:cert.statusColor,background:cert.statusBg}">{{ t('certStatus_'+cert.status) }}</div>
+      </div>
+      <div v-if="monitorResults.length" style="margin-top:20px;">
+        <div class="section-title">{{ t('monitorResults') }}</div>
+        <div v-for="mr in monitorResults" :key="mr.id" class="cert-item">
+          <div class="icon"><i :class="mr.icon"></i></div>
+          <div class="info">
+            <div class="name">{{ mr.name }}</div>
+            <div class="time">{{ mr.time }}</div>
+          </div>
+          <div class="status" :style="{color:mr.riskColor,background:mr.riskBg}">{{ t('risk_'+mr.risk) }}</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB BAR -->
+    <div class="tab-bar" v-if="!workshopSub && currentTab!=='ar' && currentTab!=='copyright'">
+      <div v-for="tab in tabs" :key="tab.key" class="tab-item" @click="currentTab=tab.key">
+        <div style="font-size:20px;" :style="{color:currentTab===tab.key?'#00d4ff':'#8b8fa3'}"><i :class="tab.icon"></i></div>
+        <div :style="{fontSize:'10px',marginTop:'2px',color:currentTab===tab.key?'#00d4ff':'#8b8fa3'}">{{ t('tab_'+tab.key) }}</div>
+      </div>
+    </div>
+
+    <!-- WORK DETAIL MODAL -->
+    <div v-if="showWorkDetail" class="modal-overlay" @click.self="showWorkDetail=false">
+      <div class="modal-content" style="position:relative;">
+        <div class="modal-close" @click="showWorkDetail=false"><i class="fa-solid fa-xmark"></i></div>
+        <div style="height:220px;border-radius:12px;overflow:hidden;position:relative;margin-bottom:16px;">
+          <template v-if="visualMode==='realistic' && selectedWork?.imagePrompt">
+            <div v-if="!imageLoaded['detail_'+selectedWork?.id] && !imageError['detail_'+selectedWork?.id]" class="skeleton" style="position:absolute;inset:0;"></div>
+            <img v-if="!imageError['detail_'+selectedWork?.id]" v-show="imageLoaded['detail_'+selectedWork?.id]" :src="getImgSrc(selectedWork.imagePrompt,'square')" @load="onImageLoad('detail_'+selectedWork.id)" @error="onImageError('detail_'+selectedWork.id)" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;">
+            <div v-if="imageError['detail_'+selectedWork?.id]" class="work-detail-art" style="height:100%;" :style="{background:selectedWork?.bg}"><i :class="selectedWork?.icon"></i></div>
+          </template>
+          <div v-else class="work-detail-art" style="height:100%;" :style="{background:selectedWork?.bg}"><i :class="selectedWork?.icon"></i></div>
+        </div>
+        <div style="font-size:20px;font-weight:bold;color:#fff;">{{ selectedWork?.title }}</div>
+        <div style="display:flex;align-items:center;gap:8px;margin-top:8px;">
+          <span style="font-size:13px;color:#8b8fa3;">{{ t('author') }}: {{ selectedWork?.author }}</span>
+          <span class="badge" :style="{color:selectedWork?.priceColor,background:selectedWork?.priceBg}">{{ selectedWork?.price }}</span>
+        </div>
+        <div style="font-size:14px;color:#8b8fa3;margin-top:12px;line-height:1.6;">{{ selectedWork?.desc || t('workDefaultDesc') }}</div>
+        <button class="btn btn-primary" style="width:100%;margin-top:20px;">{{ t('buyNow') }}</button>
+      </div>
+    </div>
+
+    <!-- PUBLISH MODAL -->
+    <div v-if="showPublishModal" class="modal-overlay" @click.self="showPublishModal=false">
+      <div class="modal-content" style="position:relative;">
+        <div class="modal-close" @click="showPublishModal=false"><i class="fa-solid fa-xmark"></i></div>
+        <div style="font-size:18px;font-weight:bold;color:#00d4ff;margin-bottom:16px;">{{ t('publishWork') }}</div>
+        <input class="input-field" :placeholder="t('workNamePlaceholder')" style="margin-bottom:12px;">
+        <textarea class="input-field" :placeholder="t('workDescPlaceholder')" style="min-height:80px;resize:none;margin-bottom:12px;"></textarea>
+        <div style="margin-bottom:12px;">
+          <div style="font-size:13px;color:#8b8fa3;margin-bottom:8px;">{{ t('category') }}</div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <span v-for="c in publishCategories" :key="c" class="style-chip" :class="{active:publishCat===c}" @click="publishCat=c">{{ t('pubCat_'+c) }}</span>
+          </div>
+        </div>
+        <div style="margin-bottom:12px;">
+          <div style="font-size:13px;color:#8b8fa3;margin-bottom:8px;">{{ t('pricingMethod') }}</div>
+          <div style="display:flex;gap:8px;">
+            <span v-for="p in pricingMethods" :key="p.key" class="style-chip" :class="{active:pricingMethod===p.key}" @click="pricingMethod=p.key">{{ t('pricing_'+p.key) }}</span>
+          </div>
+        </div>
+        <button class="btn btn-secondary" style="width:100%;margin-bottom:12px;"><i class="fa-solid fa-cloud-arrow-up" style="margin-right:6px;"></i>{{ t('uploadFile') }}</button>
+        <button class="btn btn-primary" style="width:100%;">{{ t('submitPublish') }}</button>
+      </div>
+    </div>
+
+    <!-- CHALLENGE DETAIL MODAL -->
+    <div v-if="showChallengeDetail" class="modal-overlay" @click.self="showChallengeDetail=false">
+      <div class="modal-content" style="position:relative;">
+        <div class="modal-close" @click="showChallengeDetail=false"><i class="fa-solid fa-xmark"></i></div>
+        <div style="height:160px;border-radius:12px;overflow:hidden;position:relative;margin-bottom:16px;">
+          <template v-if="visualMode==='realistic' && selectedChallenge?.imagePrompt">
+            <div v-if="!imageLoaded['chd_'+selectedChallenge?.id] && !imageError['chd_'+selectedChallenge?.id]" class="skeleton" style="position:absolute;inset:0;"></div>
+            <img v-if="!imageError['chd_'+selectedChallenge?.id]" v-show="imageLoaded['chd_'+selectedChallenge?.id]" :src="getImgSrc(selectedChallenge.imagePrompt,'square')" @load="onImageLoad('chd_'+selectedChallenge.id)" @error="onImageError('chd_'+selectedChallenge.id)" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;">
+            <div v-if="imageError['chd_'+selectedChallenge?.id]" class="work-detail-art" style="height:100%;" :style="{background:selectedChallenge?.bg}"><i :class="selectedChallenge?.icon" style="font-size:44px;"></i></div>
+          </template>
+          <div v-else class="work-detail-art" style="height:100%;" :style="{background:selectedChallenge?.bg}"><i :class="selectedChallenge?.icon" style="font-size:44px;"></i></div>
+        </div>
+        <div style="font-size:20px;font-weight:bold;color:#fff;">{{ selectedChallenge?.title }}</div>
+        <div style="margin-top:10px;">
+          <div style="font-size:14px;color:#8b8fa3;line-height:1.6;">{{ t('challengeRules') }}: {{ selectedChallenge?.rules || t('defaultRules') }}</div>
+        </div>
+        <div class="section-title" style="margin-top:16px;">{{ t('submittedWorks') }}</div>
+        <div class="grid-3">
+          <div v-for="(sw,i) in submittedWorks" :key="i" class="card" style="aspect-ratio:1;overflow:hidden;position:relative;">
+            <template v-if="visualMode==='realistic'">
+              <div v-if="!imageLoaded['sw_'+i] && !imageError['sw_'+i]" class="skeleton" style="position:absolute;inset:0;"></div>
+              <img v-if="!imageError['sw_'+i]" v-show="imageLoaded['sw_'+i]" :src="getImgSrc(sw.imagePrompt,'square')" @load="onImageLoad('sw_'+i)" @error="onImageError('sw_'+i)" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;">
+              <div v-if="imageError['sw_'+i]" class="work-card-art" style="position:absolute;inset:0;font-size:22px;" :style="{background:sw.bg}"><i :class="sw.icon"></i></div>
+            </template>
+            <div v-else class="work-card-art" style="position:absolute;inset:0;font-size:22px;" :style="{background:sw.bg}"><i :class="sw.icon"></i></div>
+          </div>
+        </div>
+        <div style="display:flex;gap:10px;margin-top:16px;">
+          <button class="btn btn-primary" style="flex:1;" @click="showSubmitModal=true;showChallengeDetail=false;">{{ t('submitWork') }}</button>
+          <button class="btn btn-secondary" style="flex:1;" @click="showLeaderboard=true;showChallengeDetail=false;">{{ t('leaderboard') }}</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- SUBMIT WORK MODAL -->
+    <div v-if="showSubmitModal" class="modal-overlay" @click.self="showSubmitModal=false">
+      <div class="modal-content" style="position:relative;">
+        <div class="modal-close" @click="showSubmitModal=false"><i class="fa-solid fa-xmark"></i></div>
+        <div style="font-size:18px;font-weight:bold;color:#00d4ff;margin-bottom:16px;">{{ t('submitWork') }}</div>
+        <input class="input-field" :placeholder="t('workNamePlaceholder')" style="margin-bottom:12px;">
+        <textarea class="input-field" :placeholder="t('submitDescPlaceholder')" style="min-height:80px;resize:none;margin-bottom:12px;"></textarea>
+        <button class="btn btn-secondary" style="width:100%;margin-bottom:12px;"><i class="fa-solid fa-cloud-arrow-up" style="margin-right:6px;"></i>{{ t('uploadFile') }}</button>
+        <button class="btn btn-primary" style="width:100%;">{{ t('confirmSubmit') }}</button>
+      </div>
+    </div>
+
+    <!-- LEADERBOARD MODAL -->
+    <div v-if="showLeaderboard" class="modal-overlay" @click.self="showLeaderboard=false">
+      <div class="modal-content" style="position:relative;">
+        <div class="modal-close" @click="showLeaderboard=false"><i class="fa-solid fa-xmark"></i></div>
+        <div style="font-size:18px;font-weight:bold;color:#00d4ff;margin-bottom:16px;"><i class="fa-solid fa-trophy" style="margin-right:6px;color:#ffd700;"></i>{{ t('leaderboard') }}</div>
+        <div v-for="(lb,i) in leaderboardData" :key="i" style="display:flex;align-items:center;padding:12px;background:#161b4a;border-radius:12px;margin-bottom:8px;">
+          <div style="width:28px;font-size:18px;font-weight:bold;text-align:center;" :style="{color:i<3?['#ffd700','#c0c0c0','#cd7f32'][i]:'#8b8fa3'}">{{ i+1 }}</div>
+          <div style="font-size:20px;margin:0 12px;color:rgba(255,255,255,0.9);"><i :class="lb.icon"></i></div>
+          <div style="flex:1;">
+            <div style="font-size:14px;color:#fff;">{{ lb.name }}</div>
+            <div style="font-size:12px;color:#8b8fa3;">{{ lb.work }}</div>
+          </div>
+          <div style="font-size:14px;font-weight:bold;color:#00d4ff;">{{ lb.votes }} {{ t('votes') }}</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TEMPLATE PREVIEW MODAL -->
+    <div v-if="showTemplatePreview" class="modal-overlay" @click.self="showTemplatePreview=false">
+      <div class="modal-content" style="position:relative;">
+        <div class="modal-close" @click="showTemplatePreview=false"><i class="fa-solid fa-xmark"></i></div>
+        <div style="height:200px;border-radius:12px;overflow:hidden;position:relative;margin-bottom:16px;">
+          <template v-if="visualMode==='realistic' && selectedTemplate?.imagePrompt">
+            <div v-if="!imageLoaded['tpd_'+selectedTemplate?.id] && !imageError['tpd_'+selectedTemplate?.id]" class="skeleton" style="position:absolute;inset:0;"></div>
+            <img v-if="!imageError['tpd_'+selectedTemplate?.id]" v-show="imageLoaded['tpd_'+selectedTemplate?.id]" :src="getImgSrc(selectedTemplate.imagePrompt,'square')" @load="onImageLoad('tpd_'+selectedTemplate.id)" @error="onImageError('tpd_'+selectedTemplate.id)" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;">
+            <div v-if="imageError['tpd_'+selectedTemplate?.id]" class="work-detail-art" style="height:100%;" :style="{background:selectedTemplate?.bg}"><i :class="selectedTemplate?.icon"></i></div>
+          </template>
+          <div v-else class="work-detail-art" style="height:100%;" :style="{background:selectedTemplate?.bg}"><i :class="selectedTemplate?.icon"></i></div>
+        </div>
+        <div style="font-size:20px;font-weight:bold;color:#fff;">{{ selectedTemplate?.title }}</div>
+        <div style="font-size:13px;color:#8b8fa3;margin-top:6px;">{{ selectedTemplate?.useCount }} {{ t('uses') }}</div>
+        <div style="font-size:14px;color:#8b8fa3;margin-top:10px;line-height:1.6;">{{ t('templatePreviewDesc') }}</div>
+        <button class="btn btn-primary" style="width:100%;margin-top:16px;">{{ t('useTemplate') }}</button>
+      </div>
+    </div>
+
+    <!-- CERT DETAIL MODAL -->
+    <div v-if="showCertDetail" class="modal-overlay" @click.self="showCertDetail=false">
+      <div class="modal-content" style="position:relative;">
+        <div class="modal-close" @click="showCertDetail=false"><i class="fa-solid fa-xmark"></i></div>
+        <div style="text-align:center;margin-bottom:16px;">
+          <div style="font-size:48px;color:#00d4ff;"><i :class="selectedCert?.icon"></i></div>
+          <div style="font-size:18px;font-weight:bold;color:#fff;margin-top:10px;">{{ selectedCert?.name }}</div>
+          <div class="badge" style="margin-top:8px;" :style="{color:selectedCert?.statusColor,background:selectedCert?.statusBg}">{{ t('certStatus_'+selectedCert?.status) }}</div>
+        </div>
+        <div style="background:#0a0e27;border-radius:12px;padding:14px;margin-bottom:12px;">
+          <div style="font-size:12px;color:#8b8fa3;">{{ t('certHash') }}</div>
+          <div style="font-size:13px;color:#00d4ff;word-break:break-all;margin-top:4px;">0x{{ selectedCert?.hash || 'a3f8b2c1d4e5f6...' }}</div>
+        </div>
+        <div style="background:#0a0e27;border-radius:12px;padding:14px;margin-bottom:12px;">
+          <div style="font-size:12px;color:#8b8fa3;">{{ t('certTime') }}</div>
+          <div style="font-size:13px;color:#fff;margin-top:4px;">{{ selectedCert?.time }}</div>
+        </div>
+        <div style="background:#0a0e27;border-radius:12px;padding:14px;">
+          <div style="font-size:12px;color:#8b8fa3;">{{ t('certChain') }}</div>
+          <div style="font-size:13px;color:#7c4dff;margin-top:4px;">Ethereum · IPFS</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- LOGOUT CONFIRM MODAL -->
+    <div v-if="showLogoutConfirm" class="modal-overlay" @click.self="showLogoutConfirm=false">
+      <div class="modal-content" style="position:relative;text-align:center;padding:30px 24px;">
+        <div style="font-size:36px;margin-bottom:12px;color:#ff5252;"><i class="fa-solid fa-right-from-bracket"></i></div>
+        <div style="font-size:18px;font-weight:bold;color:#fff;margin-bottom:8px;">{{ t('logoutConfirm') }}</div>
+        <div style="font-size:14px;color:#8b8fa3;margin-bottom:20px;">{{ t('logoutHint') }}</div>
+        <div style="display:flex;gap:12px;">
+          <button class="btn btn-secondary" style="flex:1;" @click="showLogoutConfirm=false">{{ t('cancel') }}</button>
+          <button class="btn" style="flex:1;background:#ff5252;color:#fff;" @click="showLogoutConfirm=false">{{ t('confirm') }}</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODEL DRAWER -->
+    <div v-if="showModelDrawer" class="drawer-overlay" @click.self="showModelDrawer=false">
+      <div class="drawer-content">
+        <div style="font-size:16px;font-weight:bold;color:#00d4ff;margin-bottom:16px;">{{ t('selectModel') }}</div>
+        <div class="grid-3">
+          <div v-for="m in modelList" :key="m.key" class="card" style="text-align:center;padding:16px 8px;" @click="selectedModel=m;showModelDrawer=false;">
+            <div style="font-size:28px;color:#00d4dff;"><i :class="m.icon"></i></div>
+            <div style="font-size:12px;color:#8b8fa3;margin-top:6px;">{{ t('model_'+m.key) }}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ACTIVITY DETAIL MODAL -->
+    <div v-if="showActivityDetail" class="modal-overlay" @click.self="showActivityDetail=false">
+      <div class="modal-content" style="position:relative;">
+        <div class="modal-close" @click="showActivityDetail=false"><i class="fa-solid fa-xmark"></i></div>
+        <div style="font-size:48px;text-align:center;margin-bottom:12px;color:#00d4ff;"><i :class="selectedActivity?.icon"></i></div>
+        <div style="font-size:20px;font-weight:bold;color:#fff;text-align:center;">{{ selectedActivity?.title }}</div>
+        <div style="font-size:14px;color:#8b8fa3;margin-top:10px;line-height:1.6;">{{ selectedActivity?.desc }}</div>
+        <div style="font-size:13px;color:#00d4ff;margin-top:10px;">{{ selectedActivity?.time }}</div>
+        <button class="btn btn-primary" style="width:100%;margin-top:16px;">{{ t('joinNow') }}</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+const { createApp, ref, reactive, computed, onMounted, onUnmounted } = Vue
+
+const i18n = {
+  zh: {
+    appTitle: '航天文创', appSlogan: '探索宇宙 创造无限',
+    tab_home: '首页', tab_workshop: '创作', tab_market: '市场', tab_challenge: '共创', tab_profile: '我的',
+    banner0Title: 'AI一键生成', banner0Desc: '航天风格化草图',
+    banner1Title: 'AR沉浸体验', banner1Desc: '3D模型实时预览',
+    banner2Title: '设计挑战赛', banner2Desc: '航天主题月饼盒',
+    quickEntry: '快捷入口', entry_ai: 'AI创作', entry_3d: '3D编辑', entry_template: '模板库', entry_ar: 'AR体验', entry_copyright: '版权保护',
+    featured: '精选推荐', hotTemplates: '热门模板', hotActivities: '热门活动',
+    uses: '次使用',
+    workshop: '创作工坊', tool_ai: 'AI创作', tool_3d: '3D编辑器', tool_template: '模板库',
+    tool_ai_desc: '一键生成航天风格化草图', tool_3d_desc: '在线3D模型查看与编辑', tool_template_desc: '任务标识、航天器等模板',
+    aiPromptPlaceholder: '描述你想要生成的航天创意...', styleSelect: '风格选择',
+    style_realistic: '写实', style_cartoon: '卡通', style_tech: '科技', style_ink: '水墨',
+    generate: '生成', generating: '生成中...', genResults: '生成结果', aiHistory: '历史记录',
+    selectModel: '选择模型', edTool_rotate: '旋转', edTool_zoom: '缩放', edTool_material: '材质', edTool_color: '颜色', edTool_reset: '重置',
+    searchTemplate: '搜索模板...', tplCat_all: '全部', tplCat_rocket: '火箭', tplCat_station: '空间站', tplCat_suit: '宇航服', tplCat_logo: '标识',
+    market: '数字资产', searchMarket: '搜索航天文创作品',
+    cat_all: '全部', cat_image: '数字图片', cat_3d: '3D模型', cat_audio: '音效', cat_template: '模板',
+    sort_latest: '最新', sort_hot: '最热', sort_price: '价格',
+    publishWork: '发布作品', workNamePlaceholder: '输入作品名称', workDescPlaceholder: '输入作品描述',
+    category: '分类', pubCat_image: '数字图片', pubCat_3d: '3D模型', pubCat_audio: '音效', pubCat_template: '模板',
+    pricingMethod: '定价方式', pricing_free: '免费', pricing_paid: '付费', pricing_license: '授权',
+    uploadFile: '上传文件', submitPublish: '提交发布',
+    challenge: '协同共创', chStatus_ongoing: '进行中', chStatus_upcoming: '即将开始', chStatus_ended: '已结束',
+    peopleJoined: '人参与', challengeRules: '规则', defaultRules: '围绕航天主题进行创意设计，作品需为原创，禁止抄袭。每人限投3件作品。',
+    submittedWorks: '投稿作品', submitWork: '投稿', leaderboard: '排行榜', votes: '票',
+    submitDescPlaceholder: '描述你的作品创意...', confirmSubmit: '确认投稿',
+    creatorName: '航天创作者', roleDesigner: '设计师', roleBrand: '品牌方',
+    statWorks: '作品', statSales: '销售额', statLikes: '获赞',
+    pf_myworks: '我的作品', pf_orders: '我的订单', pf_favorites: '我的收藏', pf_certs: '我的存证', pf_ar: 'AR体验管理', pf_copyright: '版权保护',
+    setting_language: '语言设置', setting_about: '关于我们', setting_privacy: '隐私政策', setting_help: '帮助中心',
+    logout: '退出登录', logoutConfirm: '确认退出？', logoutHint: '退出后需重新登录', cancel: '取消', confirm: '确认',
+    author: '作者', workDefaultDesc: '这是一件精美的航天主题数字文创作品，融合了宇宙探索的灵感与现代设计美学。',
+    buyNow: '立即购买', templatePreviewDesc: '使用此模板快速创建你的航天主题设计，支持自定义颜色和布局。',
+    useTemplate: '使用模板',
+    arExperience: 'AR体验', arUploadHint: '上传3D模型以生成AR/VR体验链接', uploadModel: '上传3D模型',
+    arPreview: '预览', arLinks: 'AR/VR链接', copy: '复制', qrCode: '二维码', scanToAR: '扫码体验AR', embedCode: '嵌入代码', copyCode: '复制代码',
+    copyright: '版权保护', cpFunc_blockchain: '区块链存证', cpFunc_blockchain_desc: '数字作品上链', cpFunc_monitor: '侵权监测', cpFunc_monitor_desc: '全网实时监测',
+    cpFunc_forensics: '一键取证', cpFunc_forensics_desc: '快速固定证据',
+    myCerts: '我的存证', certStatus_confirmed: '已确认', certStatus_pending: '确认中', certStatus_failed: '失败',
+    certHash: '存证哈希', certTime: '存证时间', certChain: '区块链',
+    monitorResults: '监测结果', risk_high: '高风险', risk_medium: '中风险', risk_low: '低风险',
+    joinNow: '立即参与', model_rocket: '火箭', model_station: '空间站', model_satellite: '卫星', model_astronaut: '宇航员', model_lander: '着陆器', model_rover: '探测车',
+    visualRealistic: '写实', visualMinimal: '极简',
+  },
+  en: {
+    appTitle: 'Space Creative', appSlogan: 'Explore Universe, Create Infinite',
+    tab_home: 'Home', tab_workshop: 'Create', tab_market: 'Market', tab_challenge: 'Collab', tab_profile: 'Me',
+    banner0Title: 'AI Generation', banner0Desc: 'Space-style sketches',
+    banner1Title: 'AR Experience', banner1Desc: '3D model real-time preview',
+    banner2Title: 'Design Challenge', banner2Desc: 'Space-themed mooncake box',
+    quickEntry: 'Quick Entry', entry_ai: 'AI Create', entry_3d: '3D Edit', entry_template: 'Templates', entry_ar: 'AR Experience', entry_copyright: 'Copyright',
+    featured: 'Featured', hotTemplates: 'Hot Templates', hotActivities: 'Hot Activities',
+    uses: ' uses',
+    workshop: 'Creative Workshop', tool_ai: 'AI Create', tool_3d: '3D Editor', tool_template: 'Template Library',
+    tool_ai_desc: 'Generate space-style sketches', tool_3d_desc: 'Online 3D model viewer & editor', tool_template_desc: 'Mission badges, spacecraft templates',
+    aiPromptPlaceholder: 'Describe your space creative idea...', styleSelect: 'Style',
+    style_realistic: 'Realistic', style_cartoon: 'Cartoon', style_tech: 'Tech', style_ink: 'Ink Wash',
+    generate: 'Generate', generating: 'Generating...', genResults: 'Results', aiHistory: 'History',
+    selectModel: 'Select Model', edTool_rotate: 'Rotate', edTool_zoom: 'Zoom', edTool_material: 'Material', edTool_color: 'Color', edTool_reset: 'Reset',
+    searchTemplate: 'Search templates...', tplCat_all: 'All', tplCat_rocket: 'Rockets', tplCat_station: 'Stations', tplCat_suit: 'Suits', tplCat_logo: 'Logos',
+    market: 'Digital Assets', searchMarket: 'Search space creative works',
+    cat_all: 'All', cat_image: 'Images', cat_3d: '3D Models', cat_audio: 'Audio', cat_template: 'Templates',
+    sort_latest: 'Latest', sort_hot: 'Popular', sort_price: 'Price',
+    publishWork: 'Publish Work', workNamePlaceholder: 'Enter work name', workDescPlaceholder: 'Enter description',
+    category: 'Category', pubCat_image: 'Image', pubCat_3d: '3D Model', pubCat_audio: 'Audio', pubCat_template: 'Template',
+    pricingMethod: 'Pricing', pricing_free: 'Free', pricing_paid: 'Paid', pricing_license: 'License',
+    uploadFile: 'Upload File', submitPublish: 'Submit',
+    challenge: 'Co-Creation', chStatus_ongoing: 'Ongoing', chStatus_upcoming: 'Upcoming', chStatus_ended: 'Ended',
+    peopleJoined: ' joined', challengeRules: 'Rules', defaultRules: 'Create original space-themed designs. No plagiarism. Max 3 entries per person.',
+    submittedWorks: 'Submissions', submitWork: 'Submit', leaderboard: 'Leaderboard', votes: ' votes',
+    submitDescPlaceholder: 'Describe your creative idea...', confirmSubmit: 'Confirm Submit',
+    creatorName: 'Space Creator', roleDesigner: 'Designer', roleBrand: 'Brand',
+    statWorks: 'Works', statSales: 'Sales', statLikes: 'Likes',
+    pf_myworks: 'My Works', pf_orders: 'My Orders', pf_favorites: 'Favorites', pf_certs: 'My Certs', pf_ar: 'AR Manager', pf_copyright: 'Copyright',
+    setting_language: 'Language', setting_about: 'About', setting_privacy: 'Privacy', setting_help: 'Help',
+    logout: 'Log Out', logoutConfirm: 'Confirm Logout?', logoutHint: 'You will need to login again', cancel: 'Cancel', confirm: 'Confirm',
+    author: 'Author', workDefaultDesc: 'A beautiful space-themed digital artwork combining cosmic exploration inspiration with modern design aesthetics.',
+    buyNow: 'Buy Now', templatePreviewDesc: 'Use this template to quickly create your space-themed design with customizable colors and layout.',
+    useTemplate: 'Use Template',
+    arExperience: 'AR Experience', arUploadHint: 'Upload 3D model to generate AR/VR links', uploadModel: 'Upload 3D Model',
+    arPreview: 'Preview', arLinks: 'AR/VR Links', copy: 'Copy', qrCode: 'QR Code', scanToAR: 'Scan for AR', embedCode: 'Embed Code', copyCode: 'Copy Code',
+    copyright: 'Copyright', cpFunc_blockchain: 'Blockchain Cert', cpFunc_blockchain_desc: 'On-chain certification', cpFunc_monitor: 'Infringement Monitor', cpFunc_monitor_desc: 'Real-time monitoring',
+    cpFunc_forensics: 'One-click Forensics', cpFunc_forensics_desc: 'Quick evidence preservation',
+    myCerts: 'My Certificates', certStatus_confirmed: 'Confirmed', certStatus_pending: 'Pending', certStatus_failed: 'Failed',
+    certHash: 'Certificate Hash', certTime: 'Cert Time', certChain: 'Blockchain',
+    monitorResults: 'Monitor Results', risk_high: 'High Risk', risk_medium: 'Medium Risk', risk_low: 'Low Risk',
+    joinNow: 'Join Now', model_rocket: 'Rocket', model_station: 'Station', model_satellite: 'Satellite', model_astronaut: 'Astronaut', model_lander: 'Lander', model_rover: 'Rover',
+    visualRealistic: 'Realistic', visualMinimal: 'Minimal',
+  }
+}
+
+createApp({
+  setup() {
+    const lang = ref('zh')
+    const currentTab = ref('home')
+    const activeCat = ref('all')
+    const sortBy = ref('latest')
+    const workshopSub = ref('')
+    const bannerIdx = ref(0)
+    const aiPrompt = ref('')
+    const aiStyle = ref('realistic')
+    const aiGenerating = ref(false)
+    const aiProgress = ref(0)
+    const aiResults = ref([])
+    const aiHistory = ref([])
+    const tplCat = ref('all')
+    const userRole = ref('designer')
+    const challengeFilter = ref('ongoing')
+    const publishCat = ref('image')
+    const pricingMethod = ref('free')
+    const visualMode = ref('realistic')
+
+    const imageLoaded = reactive({})
+    const imageError = reactive({})
+
+    const showWorkDetail = ref(false)
+    const showPublishModal = ref(false)
+    const showChallengeDetail = ref(false)
+    const showSubmitModal = ref(false)
+    const showLeaderboard = ref(false)
+    const showTemplatePreview = ref(false)
+    const showCertDetail = ref(false)
+    const showLogoutConfirm = ref(false)
+    const showModelDrawer = ref(false)
+    const showActivityDetail = ref(false)
+
+    const selectedWork = ref(null)
+    const selectedChallenge = ref(null)
+    const selectedTemplate = ref(null)
+    const selectedCert = ref(null)
+    const selectedActivity = ref(null)
+    const selectedModel = ref(null)
+
+    const arPreview = ref(null)
+    const arLinks = ref([])
+    const arQRVisible = ref(false)
+    const arEmbedCode = ref('')
+
+    const stars = ref([])
+    for (let i = 0; i < 80; i++) {
+      stars.value.push({
+        id: i, x: Math.random() * 100, y: Math.random() * 100,
+        size: Math.random() * 2 + 1, dur: Math.random() * 3 + 2, delay: Math.random() * 3
+      })
+    }
+
+    let bannerTimer = null
+    onMounted(() => {
+      bannerTimer = setInterval(() => {
+        bannerIdx.value = (bannerIdx.value + 1) % 3
+      }, 3000)
+    })
+    onUnmounted(() => { clearInterval(bannerTimer) })
+
+    const t = (key) => { return i18n[lang.value][key] || key }
+    const toggleLang = () => { lang.value = lang.value === 'zh' ? 'en' : 'zh' }
+    const toggleVisualMode = () => {
+      visualMode.value = visualMode.value === 'realistic' ? 'minimal' : 'realistic'
+    }
+
+    const getImgSrc = (prompt, size) => {
+      if (!prompt) return ''
+      return `https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=${encodeURIComponent(prompt)}&image_size=${size}`
+    }
+    const onImageLoad = (key) => { imageLoaded[key] = true }
+    const onImageError = (key) => { imageError[key] = true }
+
+    const tabs = [
+      { key: 'home', icon: 'fa-solid fa-house' },
+      { key: 'workshop', icon: 'fa-solid fa-palette' },
+      { key: 'market', icon: 'fa-solid fa-store' },
+      { key: 'challenge', icon: 'fa-solid fa-trophy' },
+      { key: 'profile', icon: 'fa-solid fa-user' }
+    ]
+
+    const banners = [
+      { bg: 'linear-gradient(135deg,#1a237e,#00d4ff)', imagePrompt: 'A stunning space scene with a futuristic rocket launching through colorful nebula, cinematic lighting, photorealistic, 8k, dramatic composition' },
+      { bg: 'linear-gradient(135deg,#4a148c,#7c4dff)', imagePrompt: 'Astronaut wearing AR headset inside space station, holographic displays floating around, futuristic technology, photorealistic, 8k' },
+      { bg: 'linear-gradient(135deg,#b71c1c,#ff6d00)', imagePrompt: 'Creative design challenge workspace, space-themed gift box with moon and stars, dramatic studio lighting, photorealistic, 8k' }
+    ]
+
+    const entries = [
+      { key: 'ai', icon: 'fa-solid fa-wand-magic-sparkles', target: 'workshop', sub: 'ai' },
+      { key: '3d', icon: 'fa-solid fa-cube', target: 'workshop', sub: '3d' },
+      { key: 'template', icon: 'fa-solid fa-layer-group', target: 'workshop', sub: 'template' },
+      { key: 'ar', icon: 'fa-solid fa-vr-cardboard', target: 'ar', sub: '' },
+      { key: 'copyright', icon: 'fa-solid fa-shield-halved', target: 'copyright', sub: '' }
+    ]
+
+    const works = [
+      { id: 1, title: '长征火箭插画', author: '星河设计', price: '免费', priceColor: '#00e676', priceBg: 'rgba(0,230,118,0.15)', icon: 'fa-solid fa-rocket', bg: 'linear-gradient(135deg,#0d47a1,#1565c0)', cat: 'image', imagePrompt: 'Detailed illustration of Long March rocket in deep space, realistic style, dark blue background with stars, cinematic lighting' },
+      { id: 2, title: '空间站3D模型', author: '宇宙工坊', price: '¥29.9', priceColor: '#00d4ff', priceBg: 'rgba(0,212,255,0.15)', icon: 'fa-solid fa-satellite', bg: 'linear-gradient(135deg,#1b5e20,#2e7d32)', cat: '3d', imagePrompt: '3D render of Tiangong space station orbiting Earth, realistic, detailed solar panels, dark space background with stars' },
+      { id: 3, title: '宇航员徽章', author: '航天文创', price: '授权', priceColor: '#7c4dff', priceBg: 'rgba(124,77,255,0.15)', icon: 'fa-solid fa-user-astronaut', bg: 'linear-gradient(135deg,#4a148c,#6a1b9a)', cat: 'image', imagePrompt: 'Professional astronaut mission badge design, embroidered patch style, dark background with stars, heraldic composition' },
+      { id: 4, title: '月球音效包', author: '声波星球', price: '¥9.9', priceColor: '#00d4ff', priceBg: 'rgba(0,212,255,0.15)', icon: 'fa-solid fa-moon', bg: 'linear-gradient(135deg,#263238,#37474f)', cat: 'audio', imagePrompt: 'Moon surface landscape with Earth visible in the sky, atmospheric, dark moody lighting, realistic photography style' },
+      { id: 5, title: '火星探测器', author: '红色星球', price: '¥19.9', priceColor: '#00d4ff', priceBg: 'rgba(0,212,255,0.15)', icon: 'fa-solid fa-circle', bg: 'linear-gradient(135deg,#bf360c,#e65100)', cat: '3d', imagePrompt: 'Mars rover exploring red Martian terrain, dust particles in air, realistic, dramatic orange sky' },
+      { id: 6, title: '航天任务模板', author: '太空设计', price: '免费', priceColor: '#00e676', priceBg: 'rgba(0,230,118,0.15)', icon: 'fa-solid fa-file-lines', bg: 'linear-gradient(135deg,#1a237e,#283593)', cat: 'template', imagePrompt: 'Space mission document template with rocket blueprint, technical drawing style, dark blueprint background' }
+    ]
+
+    const hotTemplates = [
+      { id: 101, title: '火箭发射模板', icon: 'fa-solid fa-rocket', useCount: '2.3k', bg: 'linear-gradient(135deg,#0d47a1,#1565c0)', imagePrompt: 'Rocket launch template design, dynamic flames and smoke, dark space background, professional graphic design' },
+      { id: 102, title: '宇航员模板', icon: 'fa-solid fa-user-astronaut', useCount: '1.8k', bg: 'linear-gradient(135deg,#4a148c,#6a1b9a)', imagePrompt: 'Astronaut suit template, detailed technical illustration, blueprint style, white suit on dark background' },
+      { id: 103, title: '星球模板', icon: 'fa-solid fa-globe', useCount: '1.5k', bg: 'linear-gradient(135deg,#1b5e20,#2e7d32)', imagePrompt: 'Planet Earth from space, beautiful globe with blue atmosphere glow, stars in background, realistic' },
+      { id: 104, title: '空间站模板', icon: 'fa-solid fa-satellite', useCount: '1.2k', bg: 'linear-gradient(135deg,#263238,#37474f)', imagePrompt: 'Space station interior corridor, futuristic design, sci-fi atmosphere, blue ambient lighting' },
+      { id: 105, title: '星云模板', icon: 'fa-solid fa-star-half-stroke', useCount: '980', bg: 'linear-gradient(135deg,#880e4f,#ad1457)', imagePrompt: 'Colorful nebula in deep space, purple and pink cosmic clouds, stars, astrophotography style' }
+    ]
+
+    const activities = [
+      { id: 201, title: '航天日主题创作', icon: 'fa-solid fa-earth-americas', desc: '庆祝中国航天日，分享你的太空梦想', time: '2026.04.24 - 2026.05.24' },
+      { id: 202, title: '星际旅行设计赛', icon: 'fa-solid fa-star', desc: '设计你心中的星际旅行方案', time: '2026.06.01 - 2026.07.01' },
+      { id: 203, title: '月球基地创意赛', icon: 'fa-solid fa-moon', desc: '用创意构建月球家园', time: '2026.07.15 - 2026.08.15' }
+    ]
+
+    const categories = ['all', 'image', '3d', 'audio', 'template']
+    const sortOptions = [{ key: 'latest' }, { key: 'hot' }, { key: 'price' }]
+
+    const filteredMarketWorks = computed(() => {
+      let result = works
+      if (activeCat.value !== 'all') result = result.filter(w => w.cat === activeCat.value)
+      if (sortBy.value === 'hot') result = [...result].sort(() => Math.random() - 0.5)
+      if (sortBy.value === 'price') result = [...result].sort((a, b) => (a.price === '免费' ? 0 : 1) - (b.price === '免费' ? 0 : 1))
+      return result
+    })
+
+    const tools = [
+      { key: 'ai', icon: 'fa-solid fa-robot', bg: 'linear-gradient(135deg,#1a237e,#7c4dff)' },
+      { key: '3d', icon: 'fa-solid fa-cubes', bg: 'linear-gradient(135deg,#006064,#00d4ff)' },
+      { key: 'template', icon: 'fa-solid fa-swatchbook', bg: 'linear-gradient(135deg,#4a148c,#ff6d00)' }
+    ]
+
+    const aiStyles = [
+      { key: 'realistic', icon: 'fa-solid fa-camera' },
+      { key: 'cartoon', icon: 'fa-solid fa-paintbrush' },
+      { key: 'tech', icon: 'fa-solid fa-bolt' },
+      { key: 'ink', icon: 'fa-solid fa-pen-nib' }
+    ]
+
+    const spaceArtClasses = {
+      realistic: ['space-art-r1', 'space-art-r2'],
+      cartoon: ['space-art-c1', 'space-art-c2'],
+      tech: ['space-art-t1', 'space-art-t2'],
+      ink: ['space-art-i1', 'space-art-i2']
+    }
+    const styleIcons = {
+      realistic: 'fa-solid fa-rocket',
+      cartoon: 'fa-solid fa-paintbrush',
+      tech: 'fa-solid fa-bolt',
+      ink: 'fa-solid fa-pen-nib'
+    }
+    const styleBgs = {
+      realistic: 'linear-gradient(135deg,#0d47a1,#1565c0)',
+      cartoon: 'linear-gradient(135deg,#880e4f,#ad1457)',
+      tech: 'linear-gradient(135deg,#006064,#00bcd4)',
+      ink: 'linear-gradient(135deg,#3e2723,#5d4037)'
+    }
+    const styleModifiers = {
+      realistic: 'photorealistic, cinematic lighting, 8k, detailed',
+      cartoon: 'cartoon illustration, vibrant colors, stylized',
+      tech: 'futuristic, holographic, neon glow, cyberpunk space',
+      ink: 'Chinese ink wash painting style, minimalist, elegant'
+    }
+
+    const generateAI = () => {
+      if (aiGenerating.value) return
+      aiGenerating.value = true
+      aiProgress.value = 0
+
+      const basePrompt = aiPrompt.value || 'space exploration scene'
+      const modifier = styleModifiers[aiStyle.value]
+
+      const variants = [
+        `${basePrompt}, ${modifier}`,
+        `${basePrompt}, close-up detail, ${modifier}`,
+        `${basePrompt}, wide angle view, ${modifier}`,
+        `${basePrompt}, dramatic composition, ${modifier}`
+      ]
+
+      const newResults = variants.map((prompt, i) => ({
+        imageUrl: getImgSrc(prompt, 'square'),
+        imagePrompt: prompt,
+        icon: styleIcons[aiStyle.value],
+        spaceArtClass: spaceArtClasses[aiStyle.value][i % 2],
+        bg: styleBgs[aiStyle.value],
+        style: aiStyle.value,
+        title: aiPrompt.value || 'AI生成作品',
+        author: 'AI',
+        price: '免费', priceColor: '#00e676', priceBg: 'rgba(0,230,118,0.15)'
+      }))
+
+      const interval = setInterval(() => {
+        aiProgress.value += Math.random() * 12 + 3
+        if (aiProgress.value >= 90) {
+          aiProgress.value = 90
+          clearInterval(interval)
+        }
+      }, 300)
+
+      setTimeout(() => {
+        clearInterval(interval)
+        aiProgress.value = 100
+        aiGenerating.value = false
+        aiResults.value = newResults
+        aiHistory.value = [...newResults, ...aiHistory.value].slice(0, 9)
+      }, 4000)
+    }
+
+    const editorTools = [
+      { key: 'rotate', icon: 'fa-solid fa-rotate' },
+      { key: 'zoom', icon: 'fa-solid fa-magnifying-glass-plus' },
+      { key: 'material', icon: 'fa-solid fa-cube' },
+      { key: 'color', icon: 'fa-solid fa-droplet' },
+      { key: 'reset', icon: 'fa-solid fa-arrows-rotate' }
+    ]
+    const handleEditorTool = (key) => {}
+
+    const modelList = [
+      { key: 'rocket', icon: 'fa-solid fa-rocket' },
+      { key: 'station', icon: 'fa-solid fa-satellite' },
+      { key: 'satellite', icon: 'fa-solid fa-satellite-dish' },
+      { key: 'astronaut', icon: 'fa-solid fa-user-astronaut' },
+      { key: 'lander', icon: 'fa-solid fa-moon' },
+      { key: 'rover', icon: 'fa-solid fa-robot' }
+    ]
+
+    const model3dPrompt = '3D spacecraft model render with wireframe overlay, holographic display effect, dark background with blue glow, realistic render, 8k'
+    const arPreviewPrompt = 'Augmented reality space experience, holographic satellite floating in real room, futuristic overlay, AR visualization'
+
+    const tplCategories = ['all', 'rocket', 'station', 'suit', 'logo']
+    const allTemplates = [
+      { id: 301, title: '长征系列标识', icon: 'fa-solid fa-rocket', bg: 'linear-gradient(135deg,#0d47a1,#1565c0)', cat: 'rocket', useCount: '2.3k', imagePrompt: 'Long March rocket mission badge, professional heraldic design, dark navy background with gold trim' },
+      { id: 302, title: '天宫空间站', icon: 'fa-solid fa-satellite', bg: 'linear-gradient(135deg,#1b5e20,#2e7d32)', cat: 'station', useCount: '1.8k', imagePrompt: 'Tiangong space station technical blueprint, detailed engineering drawing, dark blue background' },
+      { id: 303, title: '舱外宇航服', icon: 'fa-solid fa-user-astronaut', bg: 'linear-gradient(135deg,#4a148c,#6a1b9a)', cat: 'suit', useCount: '1.5k', imagePrompt: 'EVA spacesuit design template, detailed technical cutaway illustration, blueprint style' },
+      { id: 304, title: '任务徽章', icon: 'fa-solid fa-medal', bg: 'linear-gradient(135deg,#bf360c,#e65100)', cat: 'logo', useCount: '3.1k', imagePrompt: 'Space mission emblem, circular heraldic design, dark background with stars and rocket' },
+      { id: 305, title: '猎鹰火箭', icon: 'fa-solid fa-rocket', bg: 'linear-gradient(135deg,#263238,#37474f)', cat: 'rocket', useCount: '980', imagePrompt: 'Falcon heavy rocket technical diagram, engineering blueprint style, white lines on dark blue' },
+      { id: 306, title: '国际空间站', icon: 'fa-solid fa-satellite', bg: 'linear-gradient(135deg,#880e4f,#ad1457)', cat: 'station', useCount: '760', imagePrompt: 'International space station cross-section, detailed cutaway illustration, technical drawing style' }
+    ]
+    const filteredTemplates = computed(() => {
+      if (tplCat.value === 'all') return allTemplates
+      return allTemplates.filter(tp => tp.cat === tplCat.value)
+    })
+
+    const challenges = [
+      { id: 401, title: '航天主题月饼盒设计', icon: 'fa-solid fa-gift', bg: 'linear-gradient(135deg,#b71c1c,#ff6d00)', status: 'ongoing', statusColor: '#00e676', statusBg: 'rgba(0,230,118,0.15)', participants: 328, prize: 5000, imagePrompt: 'Elegant space-themed mooncake gift box, red and gold colors, Chinese traditional meets futuristic, product photography' },
+      { id: 402, title: '火星基地概念设计', icon: 'fa-solid fa-circle', bg: 'linear-gradient(135deg,#bf360c,#e65100)', status: 'ongoing', statusColor: '#00e676', statusBg: 'rgba(0,230,118,0.15)', participants: 156, prize: 8000, imagePrompt: 'Mars base concept art, futuristic domes on red terrain, sci-fi illustration, dramatic sky with dust' },
+      { id: 403, title: '太空站UI设计大赛', icon: 'fa-solid fa-shuttle-space', bg: 'linear-gradient(135deg,#1a237e,#283593)', status: 'upcoming', statusColor: '#ffab00', statusBg: 'rgba(255,171,0,0.15)', participants: 0, prize: 3000, imagePrompt: 'Space station UI design, holographic interface, futuristic dashboard, dark theme, neon blue accents' },
+      { id: 404, title: '星际徽章设计赛', icon: 'fa-solid fa-medal', bg: 'linear-gradient(135deg,#4a148c,#6a1b9a)', status: 'ended', statusColor: '#8b8fa3', statusBg: 'rgba(139,143,163,0.15)', participants: 512, prize: 6000, imagePrompt: 'Collection of interstellar mission patches and badges, military heraldic style, dark velvet background' }
+    ]
+    const challengeStatuses = [{ key: 'ongoing' }, { key: 'upcoming' }, { key: 'ended' }]
+    const filteredChallenges = computed(() => {
+      return challenges.filter(ch => ch.status === challengeFilter.value)
+    })
+
+    const submittedWorks = [
+      { icon: 'fa-solid fa-rocket', bg: 'linear-gradient(135deg,#0d47a1,#1565c0)', imagePrompt: 'Creative rocket art, colorful illustration, space background with stars' },
+      { icon: 'fa-solid fa-moon', bg: 'linear-gradient(135deg,#263238,#37474f)', imagePrompt: 'Moon base concept, futuristic architecture on lunar surface, Earth in sky' },
+      { icon: 'fa-solid fa-user-astronaut', bg: 'linear-gradient(135deg,#4a148c,#6a1b9a)', imagePrompt: 'Astronaut portrait, dramatic lighting, space helmet reflection, realistic' },
+      { icon: 'fa-solid fa-satellite', bg: 'linear-gradient(135deg,#1b5e20,#2e7d32)', imagePrompt: 'Satellite in orbit, Earth below, realistic space photography, detailed' },
+      { icon: 'fa-solid fa-circle', bg: 'linear-gradient(135deg,#bf360c,#e65100)', imagePrompt: 'Mars landscape with exploration vehicle, red desert, dramatic sky' },
+      { icon: 'fa-solid fa-star-half-stroke', bg: 'linear-gradient(135deg,#880e4f,#ad1457)', imagePrompt: 'Star field and galaxy, deep space photography, colorful nebula' }
+    ]
+
+    const leaderboardData = [
+      { name: '星河设计', work: '深空探索', icon: 'fa-solid fa-rocket', votes: 1256 },
+      { name: '宇宙工坊', work: '火星家园', icon: 'fa-solid fa-circle', votes: 983 },
+      { name: '太空画师', work: '星际旅途', icon: 'fa-solid fa-star-half-stroke', votes: 872 },
+      { name: '航天文创', work: '月球基地', icon: 'fa-solid fa-moon', votes: 654 },
+      { name: '声波星球', work: '太空之声', icon: 'fa-solid fa-music', votes: 421 }
+    ]
+
+    const publishCategories = ['image', '3d', 'audio', 'template']
+    const pricingMethods = [{ key: 'free' }, { key: 'paid' }, { key: 'license' }]
+
+    const profileFunctions = [
+      { key: 'myworks', icon: 'fa-solid fa-folder-open' },
+      { key: 'orders', icon: 'fa-solid fa-box' },
+      { key: 'favorites', icon: 'fa-solid fa-star' },
+      { key: 'certs', icon: 'fa-solid fa-lock' },
+      { key: 'ar', icon: 'fa-solid fa-vr-cardboard' },
+      { key: 'copyright', icon: 'fa-solid fa-shield-halved' }
+    ]
+
+    const settingItems = [
+      { key: 'language', icon: 'fa-solid fa-globe' },
+      { key: 'privacy', icon: 'fa-solid fa-lock' },
+      { key: 'help', icon: 'fa-solid fa-circle-question' },
+      { key: 'about', icon: 'fa-solid fa-circle-info' }
+    ]
+
+    const copyrightFuncs = [
+      { key: 'blockchain', icon: 'fa-solid fa-link' },
+      { key: 'monitor', icon: 'fa-solid fa-tower-broadcast' },
+      { key: 'forensics', icon: 'fa-solid fa-magnifying-glass' }
+    ]
+
+    const certList = [
+      { id: 501, icon: 'fa-solid fa-rocket', name: '长征火箭插画', time: '2026-05-20 14:30', status: 'confirmed', statusColor: '#00e676', statusBg: 'rgba(0,230,118,0.15)', hash: 'a3f8b2c1d4e5f6789abc' },
+      { id: 502, icon: 'fa-solid fa-satellite', name: '空间站3D模型', time: '2026-05-18 09:15', status: 'confirmed', statusColor: '#00e676', statusBg: 'rgba(0,230,118,0.15)', hash: 'b4c9d3e2f5a678901def' },
+      { id: 503, icon: 'fa-solid fa-user-astronaut', name: '宇航员徽章', time: '2026-05-22 16:45', status: 'pending', statusColor: '#ffab00', statusBg: 'rgba(255,171,0,0.15)', hash: 'c5d0e4f3a6b789012efa' }
+    ]
+
+    const monitorResults = [
+      { id: 601, icon: 'fa-solid fa-triangle-exclamation', name: '长征火箭插画-疑似侵权', time: '2026-05-25', risk: 'high', riskColor: '#ff5252', riskBg: 'rgba(255,82,82,0.15)' },
+      { id: 602, icon: 'fa-solid fa-bolt', name: '空间站模型-相似作品', time: '2026-05-23', risk: 'medium', riskColor: '#ffab00', riskBg: 'rgba(255,171,0,0.15)' },
+      { id: 603, icon: 'fa-solid fa-circle-check', name: '宇航员徽章-安全', time: '2026-05-21', risk: 'low', riskColor: '#00e676', riskBg: 'rgba(0,230,118,0.15)' }
+    ]
+
+    const handleEntry = (e) => {
+      if (e.target === 'workshop') {
+        currentTab.value = 'workshop'
+        workshopSub.value = e.sub
+      } else {
+        currentTab.value = e.target
+      }
+    }
+
+    const openWorkDetail = (w) => { selectedWork.value = w; showWorkDetail.value = true }
+    const openChallengeDetail = (ch) => { selectedChallenge.value = ch; showChallengeDetail.value = true }
+    const openTemplatePreview = (tp) => { selectedTemplate.value = tp; showTemplatePreview.value = true }
+    const openCertDetail = (cert) => { selectedCert.value = cert; showCertDetail.value = true }
+    const openActivityDetail = (act) => { selectedActivity.value = act; showActivityDetail.value = true }
+
+    const handleProfileFunc = (f) => {
+      if (f.key === 'ar') currentTab.value = 'ar'
+      else if (f.key === 'copyright') currentTab.value = 'copyright'
+      else if (f.key === 'certs') currentTab.value = 'copyright'
+    }
+    const handleSetting = (s) => {
+      if (s.key === 'language') toggleLang()
+    }
+    const handleCopyrightFunc = (cf) => {}
+
+    const simulateARUpload = () => {
+      arPreview.value = { icon: 'fa-solid fa-satellite' }
+      arLinks.value = [
+        { name: 'AR Link', url: 'https://ar.space-creative.app/model/station-001', icon: 'fa-solid fa-vr-cardboard' },
+        { name: 'VR Link', url: 'https://vr.space-creative.app/model/station-001', icon: 'fa-solid fa-glasses' }
+      ]
+      arQRVisible.value = true
+      arEmbedCode.value = '<iframe src="https://ar.space-creative.app/embed/station-001" width="100%" height="600"></iframe>'
+    }
+
+    const copyText = (text) => {
+      if (navigator.clipboard) navigator.clipboard.writeText(text)
+    }
+
+    return {
+      lang, currentTab, activeCat, sortBy, workshopSub, bannerIdx,
+      aiPrompt, aiStyle, aiGenerating, aiProgress, aiResults, aiHistory,
+      tplCat, userRole, challengeFilter, publishCat, pricingMethod,
+      visualMode, imageLoaded, imageError,
+      showWorkDetail, showPublishModal, showChallengeDetail, showSubmitModal,
+      showLeaderboard, showTemplatePreview, showCertDetail, showLogoutConfirm,
+      showModelDrawer, showActivityDetail,
+      selectedWork, selectedChallenge, selectedTemplate, selectedCert,
+      selectedActivity, selectedModel,
+      arPreview, arLinks, arQRVisible, arEmbedCode,
+      stars, tabs, banners, entries, works, hotTemplates, activities,
+      categories, sortOptions, filteredMarketWorks, tools, aiStyles,
+      editorTools, modelList, model3dPrompt, arPreviewPrompt,
+      tplCategories, allTemplates, filteredTemplates,
+      challenges, challengeStatuses, filteredChallenges, submittedWorks,
+      leaderboardData, publishCategories, pricingMethods,
+      profileFunctions, settingItems, copyrightFuncs, certList, monitorResults,
+      t, toggleLang, toggleVisualMode, getImgSrc, onImageLoad, onImageError,
+      generateAI, handleEditorTool, handleEntry,
+      openWorkDetail, openChallengeDetail, openTemplatePreview,
+      openCertDetail, openActivityDetail, handleProfileFunc, handleSetting,
+      handleCopyrightFunc, simulateARUpload, copyText
+    }
+  }
+}).mount('#app')
+</script>
+</body>
+</html>

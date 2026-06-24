@@ -1,0 +1,916 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>航天文创 - 小程序UI预览</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#050816;display:flex;justify-content:center;align-items:center;min-height:100vh;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;overflow:hidden}
+
+.phone-frame{position:relative;width:395px;height:844px;background:#1a1a2e;border-radius:50px;padding:16px;box-shadow:0 0 80px rgba(0,212,255,0.15),0 0 160px rgba(124,77,255,0.08),inset 0 0 2px rgba(255,255,255,0.1)}
+.phone-frame::before{content:'';position:absolute;top:16px;left:50%;transform:translateX(-50%);width:120px;height:28px;background:#0a0e27;border-radius:0 0 16px 16px;z-index:100}
+
+.phone-screen{width:375px;height:812px;background:#0a0e27;border-radius:38px;overflow:hidden;position:relative}
+
+.status-bar{height:44px;display:flex;align-items:center;justify-content:space-between;padding:0 24px;position:relative;z-index:50;background:transparent}
+.status-bar .time{font-size:14px;color:#fff;font-weight:600}
+.status-bar .icons{display:flex;gap:6px;align-items:center}
+.status-bar .icons .signal{width:16px;height:12px;display:flex;align-items:flex-end;gap:1px}
+.status-bar .icons .signal span{width:3px;background:#fff;border-radius:1px}
+.status-bar .icons .signal span:nth-child(1){height:3px}
+.status-bar .icons .signal span:nth-child(2){height:6px}
+.status-bar .icons .signal span:nth-child(3){height:9px}
+.status-bar .icons .signal span:nth-child(4){height:12px}
+.status-bar .icons .battery{width:22px;height:10px;border:1.5px solid #fff;border-radius:2px;position:relative}
+.status-bar .icons .battery::after{content:'';position:absolute;right:-4px;top:50%;transform:translateY(-50%);width:2px;height:5px;background:#fff;border-radius:0 1px 1px 0}
+.status-bar .icons .battery .fill{width:70%;height:100%;background:#00e676;border-radius:1px}
+.status-bar .icons .wifi{width:16px;height:12px;position:relative}
+.status-bar .icons .wifi::before{content:'';position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:4px;height:4px;background:#fff;border-radius:50%}
+.status-bar .icons .wifi::after{content:'';position:absolute;bottom:4px;left:50%;transform:translateX(-50%);width:10px;height:10px;border:2px solid #fff;border-radius:50%;clip-path:polygon(50% 0%,0% 100%,100% 100%);border-bottom:none}
+
+.page-container{position:relative;height:calc(812px - 44px - 70px);overflow:hidden}
+.page{position:absolute;top:0;left:0;width:100%;height:100%;overflow-y:auto;overflow-x:hidden;opacity:0;transform:translateX(20px);transition:all .35s cubic-bezier(.4,0,.2,1);pointer-events:none;scrollbar-width:none;-ms-overflow-style:none}
+.page::-webkit-scrollbar{display:none}
+.page.active{opacity:1;transform:translateX(0);pointer-events:auto}
+
+.tab-bar{position:absolute;bottom:0;left:0;right:0;height:70px;background:linear-gradient(180deg,rgba(10,14,39,0.95) 0%,#0a0e27 100%);backdrop-filter:blur(20px);display:flex;align-items:center;justify-content:space-around;padding-bottom:8px;border-top:1px solid rgba(255,255,255,0.06);z-index:50}
+.tab-item{display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;transition:all .3s;-webkit-tap-highlight-color:transparent}
+.tab-item .tab-icon{width:24px;height:24px;transition:all .3s}
+.tab-item .tab-label{font-size:10px;color:#5a5e72;transition:all .3s}
+.tab-item.active .tab-label{color:#00d4ff}
+
+.tab-icon-home{position:relative}
+.tab-icon-home::before{content:'';position:absolute;top:2px;left:50%;transform:translateX(-50%);width:12px;height:10px;border:2px solid #5a5e72;border-radius:2px 2px 0 0;transition:all .3s}
+.tab-icon-home::after{content:'';position:absolute;bottom:2px;left:50%;transform:translateX(-50%);width:18px;height:2px;background:#5a5e72;border-radius:1px;transition:all .3s}
+.tab-item.active .tab-icon-home::before{border-color:#00d4ff}
+.tab-item.active .tab-icon-home::after{background:#00d4ff}
+
+.tab-icon-workshop{position:relative}
+.tab-icon-workshop::before{content:'';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%) rotate(45deg);width:10px;height:10px;border:2px solid #5a5e72;border-radius:2px;transition:all .3s}
+.tab-icon-workshop::after{content:'';position:absolute;top:3px;left:50%;transform:translateX(-50%);width:2px;height:6px;background:#5a5e72;border-radius:1px;transition:all .3s}
+.tab-item.active .tab-icon-workshop::before{border-color:#00d4ff}
+.tab-item.active .tab-icon-workshop::after{background:#00d4ff}
+
+.tab-icon-market{position:relative}
+.tab-icon-market::before{content:'';position:absolute;top:4px;left:50%;transform:translateX(-50%);width:14px;height:10px;border:2px solid #5a5e72;border-radius:0 0 3px 3px;border-top:none;transition:all .3s}
+.tab-icon-market::after{content:'';position:absolute;top:4px;left:50%;transform:translateX(-50%);width:8px;height:2px;background:#5a5e72;border-radius:1px;transition:all .3s}
+.tab-item.active .tab-icon-market::before{border-color:#00d4ff}
+.tab-item.active .tab-icon-market::after{background:#00d4ff}
+
+.tab-icon-challenge{position:relative}
+.tab-icon-challenge::before{content:'';position:absolute;top:3px;left:50%;transform:translateX(-50%);width:12px;height:14px;border:2px solid #5a5e72;border-radius:6px 6px 2px 2px;transition:all .3s}
+.tab-icon-challenge::after{content:'';position:absolute;bottom:3px;left:50%;transform:translateX(-50%);width:6px;height:2px;background:#5a5e72;border-radius:1px;transition:all .3s}
+.tab-item.active .tab-icon-challenge::before{border-color:#00d4ff}
+.tab-item.active .tab-icon-challenge::after{background:#00d4ff}
+
+.tab-icon-profile{position:relative}
+.tab-icon-profile::before{content:'';position:absolute;top:3px;left:50%;transform:translateX(-50%);width:10px;height:10px;border:2px solid #5a5e72;border-radius:50%;transition:all .3s}
+.tab-icon-profile::after{content:'';position:absolute;bottom:2px;left:50%;transform:translateX(-50%);width:14px;height:6px;border:2px solid #5a5e72;border-radius:6px 6px 0 0;border-bottom:none;transition:all .3s}
+.tab-item.active .tab-icon-profile::before{border-color:#00d4ff}
+.tab-item.active .tab-icon-profile::after{border-color:#00d4ff}
+
+.stars-bg{position:fixed;top:0;left:0;right:0;bottom:0;pointer-events:none;z-index:0}
+.star{position:absolute;background:#fff;border-radius:50%;animation:twinkle var(--dur) ease-in-out infinite;animation-delay:var(--delay)}
+@keyframes twinkle{0%,100%{opacity:.2}50%{opacity:1}}
+
+.nav-bar{height:44px;display:flex;align-items:center;justify-content:space-between;padding:0 16px;position:relative;z-index:10}
+.nav-bar.transparent{background:transparent}
+.nav-title{font-size:17px;color:#fff;font-weight:700}
+.nav-right{display:flex;align-items:center;gap:8px}
+.lang-btn{width:36px;height:24px;border-radius:12px;border:1px solid rgba(0,212,255,0.4);background:rgba(0,212,255,0.1);display:flex;align-items:center;justify-content:center;font-size:12px;color:#00d4ff;font-weight:600;cursor:pointer}
+
+.banner-scroll{padding:12px 0;overflow-x:auto;scrollbar-width:none;-ms-overflow-style:none}
+.banner-scroll::-webkit-scrollbar{display:none}
+.banner-list{display:flex;padding:0 12px;gap:12px}
+.banner-item{flex-shrink:0;width:280px;height:140px;border-radius:12px;overflow:hidden;position:relative;padding:18px;display:flex;flex-direction:column;justify-content:center;cursor:pointer;transition:transform .3s}
+.banner-item:hover{transform:scale(1.02)}
+.banner-item--0{background:linear-gradient(135deg,#0d1b3e 0%,#1a0e4a 50%,#2d1065 100%);border:1px solid rgba(124,77,255,0.3)}
+.banner-item--1{background:linear-gradient(135deg,#0a1e3e 0%,#0e2a4a 50%,#0d3d5e 100%);border:1px solid rgba(0,212,255,0.3)}
+.banner-item--2{background:linear-gradient(135deg,#1a1e0e 0%,#2a2a0e 50%,#3d3d0d 100%);border:1px solid rgba(255,171,0,0.3)}
+.banner-icon{margin-bottom:8px}
+.banner-icon--0{width:24px;height:24px;border-radius:50%;background:linear-gradient(135deg,#7c4dff,#b388ff);box-shadow:0 0 12px rgba(124,77,255,0.5);position:relative}
+.banner-icon--0::after{content:'';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:8px;height:8px;background:#fff;border-radius:50%}
+.banner-icon--1{width:24px;height:24px;border-radius:50%;background:linear-gradient(135deg,#00d4ff,#33ddff);box-shadow:0 0 12px rgba(0,212,255,0.5);position:relative}
+.banner-icon--1::after{content:'';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:0;height:0;border-left:5px solid #fff;border-right:5px solid transparent;border-top:4px solid transparent;border-bottom:4px solid transparent}
+.banner-icon--2{width:24px;height:24px;border-radius:50%;background:linear-gradient(135deg,#ffab00,#ffd740);box-shadow:0 0 12px rgba(255,171,0,0.5);position:relative}
+.banner-icon--2::after{content:'';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:10px;height:10px;border:2px solid #fff;border-radius:50%}
+.banner-title{font-size:18px;color:#fff;font-weight:700;margin-bottom:4px}
+.banner-desc{font-size:12px;color:#8b8fa3;margin-bottom:12px}
+.banner-action{display:inline-flex;align-items:center;align-self:flex-start;padding:5px 14px;border-radius:14px;background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.2);font-size:12px;color:#fff;gap:4px;cursor:pointer}
+.banner-action-arrow{width:6px;height:6px;border-top:2px solid #fff;border-right:2px solid #fff;transform:rotate(45deg)}
+
+.shortcuts{display:flex;justify-content:space-around;padding:16px 12px;margin:0 12px;background:#161b4a;border-radius:12px;border:1px solid rgba(0,212,255,0.1)}
+.shortcut{display:flex;flex-direction:column;align-items:center;cursor:pointer;transition:transform .2s}
+.shortcut:active{transform:scale(0.95)}
+.shortcut-icon{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;margin-bottom:6px}
+.shortcut-icon--0{background:linear-gradient(135deg,rgba(124,77,255,0.2),rgba(124,77,255,0.05));border:1px solid rgba(124,77,255,0.3)}
+.shortcut-icon--1{background:linear-gradient(135deg,rgba(0,212,255,0.2),rgba(0,212,255,0.05));border:1px solid rgba(0,212,255,0.3)}
+.shortcut-icon--2{background:linear-gradient(135deg,rgba(255,171,0,0.2),rgba(255,171,0,0.05));border:1px solid rgba(255,171,0,0.3)}
+.shortcut-icon--3{background:linear-gradient(135deg,rgba(0,230,118,0.2),rgba(0,230,118,0.05));border:1px solid rgba(0,230,118,0.3)}
+.shortcut-icon-inner--0{width:18px;height:18px;border-radius:50%;background:linear-gradient(135deg,#7c4dff,#b388ff);box-shadow:0 0 8px rgba(124,77,255,0.4);position:relative}
+.shortcut-icon-inner--0::after{content:'';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:6px;height:6px;background:#fff;border-radius:50%}
+.shortcut-icon-inner--1{width:16px;height:16px;border:2px solid #00d4ff;border-radius:3px;transform:rotate(45deg);box-shadow:0 0 8px rgba(0,212,255,0.4)}
+.shortcut-icon-inner--2{width:16px;height:16px;border:2px solid #ffab00;border-radius:4px;position:relative}
+.shortcut-icon-inner--2::after{content:'';position:absolute;top:2px;left:2px;right:2px;bottom:2px;border:1px solid #ffab00;border-radius:2px}
+.shortcut-icon-inner--3{width:18px;height:18px;border-radius:50%;border:2px solid #00e676;position:relative;box-shadow:0 0 8px rgba(0,230,118,0.4)}
+.shortcut-icon-inner--3::after{content:'';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:6px;height:6px;background:#00e676;border-radius:50%}
+.shortcut-text{font-size:12px;color:#8b8fa3}
+
+.section{margin-top:20px}
+.section-header{display:flex;align-items:center;justify-content:space-between;padding:0 12px;margin-bottom:12px}
+.section-title{font-size:17px;color:#fff;font-weight:700}
+.section-more{display:flex;align-items:center;font-size:12px;color:#8b8fa3;gap:3px;cursor:pointer}
+.section-more-arrow{width:6px;height:6px;border-top:2px solid #8b8fa3;border-right:2px solid #8b8fa3;transform:rotate(45deg)}
+
+.hscroll{overflow-x:auto;scrollbar-width:none;-ms-overflow-style:none}
+.hscroll::-webkit-scrollbar{display:none}
+.hscroll-list{display:flex;padding:0 12px;gap:12px}
+
+.asset-card{flex-shrink:0;width:160px;background:#161b4a;border-radius:12px;overflow:hidden;border:1px solid rgba(0,212,255,0.08);cursor:pointer;transition:all .3s}
+.asset-card:hover{border-color:rgba(0,212,255,0.3);box-shadow:0 0 20px rgba(0,212,255,0.1)}
+.asset-card-cover{width:100%;height:120px;position:relative;overflow:hidden}
+.asset-card-cover-bg{width:100%;height:100%;display:flex;align-items:center;justify-content:center}
+.asset-card-price{position:absolute;top:8px;right:8px;padding:2px 8px;border-radius:10px;font-size:10px;font-weight:600}
+.asset-card-price--free{background:rgba(0,230,118,0.2);color:#00e676;border:1px solid rgba(0,230,118,0.3)}
+.asset-card-price--paid{background:rgba(0,212,255,0.2);color:#00d4ff;border:1px solid rgba(0,212,255,0.3)}
+.asset-card-price--license{background:rgba(124,77,255,0.2);color:#b388ff;border:1px solid rgba(124,77,255,0.3)}
+.asset-card-info{padding:10px}
+.asset-card-title{font-size:13px;color:#fff;font-weight:500;margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.asset-card-author{font-size:11px;color:#5a5e72;margin-bottom:6px}
+.asset-card-likes{display:flex;align-items:center;gap:3px;font-size:11px;color:#8b8fa3}
+.asset-card-likes::before{content:'';width:10px;height:10px;position:relative}
+.asset-card-likes-icon{width:12px;height:12px;position:relative}
+.asset-card-likes-icon::before{content:'';position:absolute;top:0;left:2px;width:6px;height:5px;background:#8b8fa3;border-radius:6px 0 0 6px;transform:rotate(-45deg);transform-origin:right center}
+.asset-card-likes-icon::after{content:'';position:absolute;top:0;right:2px;width:6px;height:5px;background:#8b8fa3;border-radius:0 6px 6px 0;transform:rotate(45deg);transform-origin:left center}
+
+.template-card{flex-shrink:0;width:150px;background:#161b4a;border-radius:12px;overflow:hidden;border:1px solid rgba(0,212,255,0.08);cursor:pointer;transition:all .3s}
+.template-card:hover{border-color:rgba(255,171,0,0.3);box-shadow:0 0 20px rgba(255,171,0,0.1)}
+.template-card-cover{width:100%;height:100px;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.template-card-info{padding:10px}
+.template-card-name{font-size:13px;color:#fff;font-weight:500;margin-bottom:4px}
+.template-card-meta{display:flex;align-items:center;justify-content:space-between}
+.template-card-cat{font-size:10px;color:#ffab00;padding:2px 6px;background:rgba(255,171,0,0.1);border-radius:4px}
+.template-card-dl{font-size:10px;color:#5a5e72}
+
+.grid{display:flex;flex-wrap:wrap;padding:0 12px;gap:12px}
+.grid-item{width:calc(50% - 6px)}
+.grid-item .asset-card{width:100%}
+
+.footer-text{padding:16px 0 24px;text-align:center;font-size:12px;color:#5a5e72}
+
+.workshop-entries{padding:12px;display:flex;flex-direction:column;gap:12px}
+.workshop-entry{border-radius:12px;overflow:hidden;cursor:pointer;transition:transform .2s}
+.workshop-entry:active{transform:scale(0.98)}
+.workshop-entry-bg{padding:18px 16px;display:flex;align-items:center;position:relative}
+.workshop-entry-bg--aigc{background:linear-gradient(135deg,#0d1b3e 0%,#1a0e4a 50%,#2d1065 100%);border:1px solid rgba(124,77,255,0.3)}
+.workshop-entry-bg--editor{background:linear-gradient(135deg,#0a1e3e 0%,#0e2a4a 50%,#0d3d5e 100%);border:1px solid rgba(0,212,255,0.3)}
+.workshop-entry-bg--templates{background:linear-gradient(135deg,#1e0e3e 0%,#2a1a4a 50%,#3d2d0d 100%);border:1px solid rgba(255,171,0,0.3)}
+.workshop-entry-icon{width:48px;height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;margin-right:14px;flex-shrink:0}
+.workshop-entry-icon--aigc{background:linear-gradient(135deg,rgba(124,77,255,0.3),rgba(124,77,255,0.1));border:1px solid rgba(124,77,255,0.4)}
+.workshop-entry-icon--editor{background:linear-gradient(135deg,rgba(0,212,255,0.3),rgba(0,212,255,0.1));border:1px solid rgba(0,212,255,0.4)}
+.workshop-entry-icon--templates{background:linear-gradient(135deg,rgba(255,171,0,0.3),rgba(255,171,0,0.1));border:1px solid rgba(255,171,0,0.4)}
+.workshop-entry-icon-inner--aigc{width:22px;height:22px;border-radius:50%;background:linear-gradient(135deg,#7c4dff,#b388ff);box-shadow:0 0 12px rgba(124,77,255,0.5);position:relative}
+.workshop-entry-icon-inner--aigc::after{content:'';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:7px;height:7px;background:#fff;border-radius:50%}
+.workshop-entry-icon-inner--editor{width:20px;height:20px;border:2px solid #00d4ff;border-radius:4px;transform:rotate(45deg);box-shadow:0 0 12px rgba(0,212,255,0.5)}
+.workshop-entry-icon-inner--templates{width:20px;height:20px;border:2px solid #ffab00;border-radius:4px;position:relative;box-shadow:0 0 12px rgba(255,171,0,0.5)}
+.workshop-entry-icon-inner--templates::after{content:'';position:absolute;top:3px;left:3px;right:3px;bottom:3px;border:1px solid #ffab00;border-radius:2px}
+.workshop-entry-info{flex:1}
+.workshop-entry-title{font-size:17px;color:#fff;font-weight:700;display:block;margin-bottom:4px}
+.workshop-entry-desc{font-size:12px;color:#8b8fa3;display:block}
+.workshop-entry-arrow{flex-shrink:0;margin-left:8px}
+.workshop-entry-arrow-icon{width:8px;height:8px;border-top:2px solid rgba(255,255,255,0.4);border-right:2px solid rgba(255,255,255,0.4);transform:rotate(45deg)}
+
+.recent-list{display:flex;padding:0 12px;gap:10px;overflow-x:auto;scrollbar-width:none}
+.recent-list::-webkit-scrollbar{display:none}
+.recent-item{flex-shrink:0;width:120px;height:120px;border-radius:10px;overflow:hidden;position:relative;cursor:pointer;transition:transform .2s}
+.recent-item:hover{transform:scale(1.05)}
+.recent-item-bg{width:100%;height:100%;display:flex;align-items:center;justify-content:center}
+.recent-item-overlay{position:absolute;bottom:0;left:0;right:0;padding:6px 8px;background:linear-gradient(transparent,rgba(0,0,0,0.7))}
+.recent-item-style{font-size:11px;color:#00d4ff}
+
+.workshop-stats{margin:20px 12px 24px;padding:18px;background:#161b4a;border-radius:12px;border:1px solid rgba(0,212,255,0.1);display:flex;align-items:center;justify-content:space-around}
+.workshop-stat{display:flex;flex-direction:column;align-items:center}
+.workshop-stat-value{font-size:24px;color:#00d4ff;font-weight:700;margin-bottom:4px}
+.workshop-stat-label{font-size:12px;color:#8b8fa3}
+.workshop-stat-divider{width:1px;height:30px;background:rgba(255,255,255,0.08)}
+
+.search-box{display:flex;align-items:center;height:36px;background:#161b4a;border-radius:18px;border:1px solid rgba(0,212,255,0.15);padding:0 12px;margin:8px 12px}
+.search-icon{width:14px;height:14px;border:2px solid #8b8fa3;border-radius:50%;margin-right:8px;position:relative;flex-shrink:0}
+.search-icon::after{content:'';position:absolute;bottom:-4px;right:-4px;width:6px;height:2px;background:#8b8fa3;transform:rotate(45deg)}
+.search-input{flex:1;font-size:13px;color:#fff;background:transparent;border:none;outline:none}
+.search-input::placeholder{color:#5a5e72}
+
+.categories{overflow-x:auto;scrollbar-width:none;padding:0 12px;white-space:nowrap}
+.categories::-webkit-scrollbar{display:none}
+.categories-inner{display:inline-flex;gap:8px}
+.category{display:inline-flex;align-items:center;padding:6px 14px;border-radius:16px;background:#161b4a;border:1px solid rgba(255,255,255,0.06);font-size:13px;color:#8b8fa3;cursor:pointer;transition:all .3s;white-space:nowrap}
+.category--active{background:rgba(0,212,255,0.15);border-color:rgba(0,212,255,0.4);color:#00d4ff}
+
+.filters{display:flex;align-items:center;padding:10px 12px;gap:16px}
+.filter{display:flex;align-items:center;gap:3px;font-size:13px;color:#8b8fa3;cursor:pointer;transition:color .3s}
+.filter--active{color:#00d4ff}
+.filter-arrows{display:flex;flex-direction:column;gap:2px}
+.filter-arrow{width:0;height:0;border-left:4px solid transparent;border-right:4px solid transparent}
+.filter-arrow--up{border-bottom:4px solid #5a5e72}
+.filter-arrow--down{border-top:4px solid #5a5e72}
+.filter-arrow--active.filter-arrow--up{border-bottom-color:#00d4ff}
+.filter-arrow--active.filter-arrow--down{border-top-color:#00d4ff}
+
+.market-list{display:flex;padding:0 12px;gap:10px}
+.market-column{flex:1;display:flex;flex-direction:column;gap:10px}
+
+.fab{position:absolute;right:16px;bottom:16px;display:flex;align-items:center;padding:10px 16px;background:linear-gradient(135deg,#00d4ff,#7c4dff);border-radius:20px;box-shadow:0 4px 16px rgba(0,212,255,0.4);z-index:20;cursor:pointer;transition:transform .2s}
+.fab:active{transform:scale(0.95)}
+.fab-icon{width:14px;height:14px;position:relative;margin-right:5px}
+.fab-icon::before{content:'';position:absolute;top:50%;left:0;width:100%;height:2px;background:#fff;border-radius:1px;transform:translateY(-50%)}
+.fab-icon::after{content:'';position:absolute;left:50%;top:0;width:2px;height:100%;background:#fff;border-radius:1px;transform:translateX(-50%)}
+.fab-text{font-size:13px;color:#fff;font-weight:600}
+
+.challenge-tabs{display:flex;padding:12px;gap:8px}
+.challenge-tab{flex:1;height:36px;display:flex;align-items:center;justify-content:center;background:#161b4a;border-radius:18px;border:1px solid rgba(255,255,255,0.06);font-size:14px;color:#8b8fa3;cursor:pointer;transition:all .3s}
+.challenge-tab--active{background:rgba(0,212,255,0.15);border-color:rgba(0,212,255,0.4);color:#00d4ff}
+
+.challenge-list{display:flex;flex-direction:column;padding:0 12px;gap:12px}
+.challenge-card{background:#161b4a;border-radius:12px;overflow:hidden;border:1px solid rgba(0,212,255,0.08);cursor:pointer;transition:all .3s}
+.challenge-card:hover{border-color:rgba(0,212,255,0.3);box-shadow:0 0 20px rgba(0,212,255,0.1)}
+.challenge-card-cover{width:100%;height:100px;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.challenge-card-status{position:absolute;top:8px;left:8px;padding:2px 8px;border-radius:4px;font-size:10px;font-weight:600}
+.challenge-card-status--ongoing{background:rgba(0,230,118,0.2);color:#00e676;border:1px solid rgba(0,230,118,0.3)}
+.challenge-card-status--upcoming{background:rgba(255,171,0,0.2);color:#ffab00;border:1px solid rgba(255,171,0,0.3)}
+.challenge-card-status--ended{background:rgba(255,82,82,0.2);color:#ff5252;border:1px solid rgba(255,82,82,0.3)}
+.challenge-card-info{padding:12px}
+.challenge-card-title{font-size:15px;color:#fff;font-weight:600;margin-bottom:8px}
+.challenge-card-meta{display:flex;align-items:center;justify-content:space-between}
+.challenge-card-participants{font-size:11px;color:#8b8fa3}
+.challenge-card-prize{font-size:13px;color:#ffab00;font-weight:600}
+
+.profile-header{position:relative;padding:24px 16px 32px;background:linear-gradient(180deg,#111640 0%,#0a0e27 100%);overflow:hidden}
+.profile-stars{position:absolute;top:0;left:0;right:0;bottom:0;z-index:0}
+.profile-star{position:absolute;background:#fff;border-radius:50%;animation:twinkle var(--dur) ease-in-out infinite;animation-delay:var(--delay)}
+.profile-planet{position:absolute;border-radius:50%;z-index:0}
+.profile-planet--1{width:80px;height:80px;top:-20px;right:-20px;background:radial-gradient(circle at 35% 35%,#7c4dff,#3a1f8e,#1a0e4a);box-shadow:0 0 30px rgba(124,77,255,0.3);opacity:.6}
+.profile-planet--2{width:30px;height:30px;top:60px;left:20px;background:radial-gradient(circle at 35% 35%,#00d4ff,#0066aa);box-shadow:0 0 15px rgba(0,212,255,0.3);opacity:.5}
+
+.profile-user{position:relative;z-index:1;display:flex;align-items:center}
+.avatar-wrap{position:relative;width:64px;height:64px;margin-right:14px;flex-shrink:0}
+.avatar-ring{position:absolute;top:-4px;left:-4px;right:-4px;bottom:-4px;border-radius:50%;border:2px solid rgba(0,212,255,0.5);animation:spin 10s linear infinite}
+.avatar-ring::after{content:'';position:absolute;top:-3px;left:50%;transform:translateX(-50%);width:6px;height:6px;background:#00d4ff;border-radius:50%;box-shadow:0 0 6px rgba(0,212,255,0.6)}
+.avatar{width:64px;height:64px;border-radius:50%;border:2px solid rgba(0,212,255,0.3);background:linear-gradient(135deg,#1a0e4a,#0d1b3e);display:flex;align-items:center;justify-content:center;overflow:hidden}
+.avatar-icon{width:28px;height:28px;border-radius:50%;border:3px solid #00d4ff;position:relative}
+.avatar-icon::after{content:'';position:absolute;bottom:-8px;left:50%;transform:translateX(-50%);width:14px;height:2px;background:#00d4ff;border-radius:1px}
+.user-info{flex:1}
+.nickname{font-size:18px;color:#fff;font-weight:700;margin-bottom:6px}
+.role-tag{display:inline-flex;padding:2px 10px;border-radius:10px;font-size:11px;font-weight:500}
+.role-tag--designer{background:rgba(124,77,255,0.15);border:1px solid rgba(124,77,255,0.4);color:#b388ff}
+.switch-role{padding:6px 12px;border-radius:14px;background:rgba(0,212,255,0.1);border:1px solid rgba(0,212,255,0.3);font-size:12px;color:#00d4ff;cursor:pointer;white-space:nowrap;transition:transform .2s}
+.switch-role:active{transform:scale(0.95)}
+
+.profile-stats{display:flex;align-items:center;margin:0 16px;padding:16px;background:#161b4a;border-radius:12px;border:1px solid rgba(0,212,255,0.1);position:relative;z-index:1;margin-top:-16px}
+.profile-stat{flex:1;display:flex;flex-direction:column;align-items:center}
+.profile-stat-value{font-size:18px;color:#fff;font-weight:700;margin-bottom:4px}
+.profile-stat-label{font-size:11px;color:#8b8fa3}
+.profile-stat-divider{width:1px;height:24px;background:rgba(255,255,255,0.08)}
+
+.profile-section{margin-top:16px;padding:0 16px}
+.profile-grid{display:flex;flex-wrap:wrap;background:#161b4a;border-radius:12px;border:1px solid rgba(0,212,255,0.1);padding:8px 0}
+.profile-grid-item{width:33.33%;display:flex;flex-direction:column;align-items:center;padding:12px 0;cursor:pointer;transition:opacity .2s}
+.profile-grid-item:active{opacity:.7}
+.profile-grid-icon{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;margin-bottom:6px}
+.profile-grid-icon--works{background:linear-gradient(135deg,rgba(124,77,255,0.2),rgba(124,77,255,0.05));border:1px solid rgba(124,77,255,0.3)}
+.profile-grid-icon--orders{background:linear-gradient(135deg,rgba(0,212,255,0.2),rgba(0,212,255,0.05));border:1px solid rgba(0,212,255,0.3)}
+.profile-grid-icon--favorites{background:linear-gradient(135deg,rgba(255,171,0,0.2),rgba(255,171,0,0.05));border:1px solid rgba(255,171,0,0.3)}
+.profile-grid-icon--cert{background:linear-gradient(135deg,rgba(0,230,118,0.2),rgba(0,230,118,0.05));border:1px solid rgba(0,230,118,0.3)}
+.profile-grid-icon--ar{background:linear-gradient(135deg,rgba(0,212,255,0.2),rgba(0,212,255,0.05));border:1px solid rgba(0,212,255,0.3)}
+.profile-grid-icon--copyright{background:linear-gradient(135deg,rgba(255,82,82,0.2),rgba(255,82,82,0.05));border:1px solid rgba(255,82,82,0.3)}
+.profile-grid-icon-inner{position:relative}
+.profile-grid-icon-inner--works{width:18px;height:18px;border-radius:4px;border:2px solid #7c4dff;position:relative}
+.profile-grid-icon-inner--works::after{content:'';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:8px;height:8px;border-radius:2px;background:#7c4dff}
+.profile-grid-icon-inner--orders{width:16px;height:20px;border:2px solid #00d4ff;border-radius:3px;position:relative}
+.profile-grid-icon-inner--orders::after{content:'';position:absolute;top:4px;left:50%;transform:translateX(-50%);width:6px;height:2px;background:#00d4ff;border-radius:1px;box-shadow:0 4px 0 #00d4ff}
+.profile-grid-icon-inner--favorites{width:18px;height:16px;position:relative}
+.profile-grid-icon-inner--favorites::before{content:'';position:absolute;top:0;left:0;width:9px;height:14px;border-radius:9px 0 0 9px;background:#ffab00;transform:rotate(-45deg);transform-origin:right center}
+.profile-grid-icon-inner--favorites::after{content:'';position:absolute;top:0;right:0;width:9px;height:14px;border-radius:0 9px 9px 0;background:#ffab00;transform:rotate(45deg);transform-origin:left center}
+.profile-grid-icon-inner--cert{width:16px;height:16px;border:2px solid #00e676;border-radius:50%;position:relative}
+.profile-grid-icon-inner--cert::after{content:'';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%) rotate(-45deg);width:7px;height:4px;border-left:2px solid #00e676;border-bottom:2px solid #00e676}
+.profile-grid-icon-inner--ar{width:18px;height:18px;border:2px solid #00d4ff;border-radius:4px;position:relative}
+.profile-grid-icon-inner--ar::before{content:'';position:absolute;top:-4px;left:-4px;width:6px;height:6px;border-top:2px solid #00d4ff;border-left:2px solid #00d4ff}
+.profile-grid-icon-inner--ar::after{content:'';position:absolute;bottom:-4px;right:-4px;width:6px;height:6px;border-bottom:2px solid #00d4ff;border-right:2px solid #00d4ff}
+.profile-grid-icon-inner--copyright{width:16px;height:16px;border:2px solid #ff5252;border-radius:50%;position:relative}
+.profile-grid-icon-inner--copyright::after{content:'';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:7px;height:7px;background:#ff5252;border-radius:50%}
+.profile-grid-text{font-size:12px;color:#8b8fa3}
+
+.profile-list{background:#161b4a;border-radius:12px;border:1px solid rgba(0,212,255,0.1);overflow:hidden}
+.profile-list-item{display:flex;align-items:center;padding:14px 16px;position:relative;cursor:pointer;transition:background .2s}
+.profile-list-item:not(:last-child)::after{content:'';position:absolute;bottom:0;left:40px;right:16px;height:1px;background:rgba(255,255,255,0.06)}
+.profile-list-item:active{background:rgba(255,255,255,0.03)}
+.profile-list-icon{width:20px;height:20px;margin-right:12px;flex-shrink:0}
+.profile-list-icon--lang{border:2px solid #00d4ff;border-radius:50%;position:relative}
+.profile-list-icon--lang::after{content:'';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:7px;height:7px;border:1px solid #00d4ff;border-radius:50%}
+.profile-list-icon--about{border:2px solid #7c4dff;border-radius:50%;position:relative}
+.profile-list-icon--about::after{content:'';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:4px;height:4px;background:#7c4dff;border-radius:50%}
+.profile-list-icon--feedback{border:2px solid #ffab00;border-radius:4px;position:relative}
+.profile-list-icon--feedback::after{content:'';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:8px;height:2px;background:#ffab00;border-radius:1px}
+.profile-list-icon--logout{border:2px solid #ff5252;border-radius:50%;position:relative}
+.profile-list-icon--logout::after{content:'';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%) rotate(-45deg);width:8px;height:2px;background:#ff5252}
+.profile-list-text{flex:1;font-size:14px;color:#fff}
+.profile-list-text--logout{color:#ff5252}
+.profile-list-value{font-size:13px;color:#5a5e72;margin-right:6px}
+.profile-list-arrow{width:6px;height:6px;border-top:2px solid #5a5e72;border-right:2px solid #5a5e72;transform:rotate(45deg)}
+
+@keyframes spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@keyframes pulse{0%,100%{opacity:.6}50%{opacity:1}}
+@keyframes glow{0%,100%{box-shadow:0 0 5px rgba(0,212,255,0.2)}50%{box-shadow:0 0 20px rgba(0,212,255,0.4)}}
+@keyframes slideIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+
+.cover-art{width:100%;height:100%;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
+.cover-art .rocket{font-size:40px;filter:drop-shadow(0 0 8px rgba(0,212,255,0.3))}
+.cover-art .planet{width:50px;height:50px;border-radius:50%;position:absolute}
+.cover-art .orbit{position:absolute;border:1px dashed rgba(0,212,255,0.2);border-radius:50%}
+
+.setting-icon{width:20px;height:20px;position:relative}
+.setting-icon::before{content:'';position:absolute;top:2px;left:50%;transform:translateX(-50%);width:14px;height:14px;border-radius:50%;border:2px solid #8b8fa3}
+.setting-icon::after{content:'';position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:6px;height:6px;border-radius:50%;background:#8b8fa3}
+
+.page-label{position:absolute;top:12px;right:12px;background:rgba(0,212,255,0.1);border:1px solid rgba(0,212,255,0.3);padding:2px 8px;border-radius:4px;font-size:10px;color:#00d4ff;z-index:5}
+</style>
+</head>
+<body>
+
+<div class="phone-frame">
+<div class="phone-screen">
+<div class="stars-bg" id="starsBg"></div>
+
+<div class="status-bar">
+  <div class="time">9:41</div>
+  <div class="icons">
+    <div class="signal"><span></span><span></span><span></span><span></span></div>
+    <div class="wifi"></div>
+    <div class="battery"><div class="fill"></div></div>
+  </div>
+</div>
+
+<div class="page-container">
+
+<!-- ==================== 首页 ==================== -->
+<div class="page active" id="page-home">
+  <div class="nav-bar transparent">
+    <div class="nav-title">航天文创</div>
+    <div class="nav-right">
+      <div class="lang-btn">EN</div>
+    </div>
+  </div>
+
+  <div class="banner-scroll">
+    <div class="banner-list">
+      <div class="banner-item banner-item--0">
+        <div class="banner-icon banner-icon--0"></div>
+        <div class="banner-title">AI一键生成</div>
+        <div class="banner-desc">一键生成航天风格化草图</div>
+        <div class="banner-action">生成草图 <span class="banner-action-arrow"></span></div>
+      </div>
+      <div class="banner-item banner-item--1">
+        <div class="banner-icon banner-icon--1"></div>
+        <div class="banner-title">AR体验</div>
+        <div class="banner-desc">扫描二维码体验AR效果</div>
+        <div class="banner-action">预览 <span class="banner-action-arrow"></span></div>
+      </div>
+      <div class="banner-item banner-item--2">
+        <div class="banner-icon banner-icon--2"></div>
+        <div class="banner-title">设计挑战赛</div>
+        <div class="banner-desc">参加挑战赢取奖金</div>
+        <div class="banner-action">更多 <span class="banner-action-arrow"></span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="shortcuts">
+    <div class="shortcut">
+      <div class="shortcut-icon shortcut-icon--0"><div class="shortcut-icon-inner--0"></div></div>
+      <div class="shortcut-text">AI创作</div>
+    </div>
+    <div class="shortcut">
+      <div class="shortcut-icon shortcut-icon--1"><div class="shortcut-icon-inner--1"></div></div>
+      <div class="shortcut-text">3D编辑</div>
+    </div>
+    <div class="shortcut">
+      <div class="shortcut-icon shortcut-icon--2"><div class="shortcut-icon-inner--2"></div></div>
+      <div class="shortcut-text">模板库</div>
+    </div>
+    <div class="shortcut">
+      <div class="shortcut-icon shortcut-icon--3"><div class="shortcut-icon-inner--3"></div></div>
+      <div class="shortcut-text">AR体验</div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-header">
+      <div class="section-title">精选推荐</div>
+      <div class="section-more">查看全部 <span class="section-more-arrow"></span></div>
+    </div>
+    <div class="hscroll">
+      <div class="hscroll-list" id="featuredList"></div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-header">
+      <div class="section-title">热门模板</div>
+      <div class="section-more">查看全部 <span class="section-more-arrow"></span></div>
+    </div>
+    <div class="hscroll">
+      <div class="hscroll-list" id="templateList"></div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-header">
+      <div class="section-title">最新作品</div>
+      <div class="section-more">查看全部 <span class="section-more-arrow"></span></div>
+    </div>
+    <div class="grid" id="latestGrid"></div>
+  </div>
+
+  <div class="footer-text">— 没有更多了 —</div>
+</div>
+
+<!-- ==================== 创作工坊 ==================== -->
+<div class="page" id="page-workshop">
+  <div class="nav-bar transparent">
+    <div class="nav-title">创作工坊</div>
+    <div class="nav-right"></div>
+  </div>
+
+  <div class="workshop-entries">
+    <div class="workshop-entry">
+      <div class="workshop-entry-bg workshop-entry-bg--aigc">
+        <div class="workshop-entry-icon workshop-entry-icon--aigc"><div class="workshop-entry-icon-inner--aigc"></div></div>
+        <div class="workshop-entry-info">
+          <span class="workshop-entry-title">AI创作</span>
+          <span class="workshop-entry-desc">一键生成航天风格化草图</span>
+        </div>
+        <div class="workshop-entry-arrow"><div class="workshop-entry-arrow-icon"></div></div>
+      </div>
+    </div>
+    <div class="workshop-entry">
+      <div class="workshop-entry-bg workshop-entry-bg--editor">
+        <div class="workshop-entry-icon workshop-entry-icon--editor"><div class="workshop-entry-icon-inner--editor"></div></div>
+        <div class="workshop-entry-info">
+          <span class="workshop-entry-title">3D编辑器</span>
+          <span class="workshop-entry-desc">在线3D模型查看与编辑</span>
+        </div>
+        <div class="workshop-entry-arrow"><div class="workshop-entry-arrow-icon"></div></div>
+      </div>
+    </div>
+    <div class="workshop-entry">
+      <div class="workshop-entry-bg workshop-entry-bg--templates">
+        <div class="workshop-entry-icon workshop-entry-icon--templates"><div class="workshop-entry-icon-inner--templates"></div></div>
+        <div class="workshop-entry-info">
+          <span class="workshop-entry-title">模板库</span>
+          <span class="workshop-entry-desc">任务标识、航天器等模板</span>
+        </div>
+        <div class="workshop-entry-arrow"><div class="workshop-entry-arrow-icon"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-header">
+      <div class="section-title">最近创作</div>
+    </div>
+    <div class="recent-list" id="recentList"></div>
+  </div>
+
+  <div class="workshop-stats">
+    <div class="workshop-stat">
+      <div class="workshop-stat-value">8</div>
+      <div class="workshop-stat-label">今日生成</div>
+    </div>
+    <div class="workshop-stat-divider"></div>
+    <div class="workshop-stat">
+      <div class="workshop-stat-value">46</div>
+      <div class="workshop-stat-label">累计作品</div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== 交易市场 ==================== -->
+<div class="page" id="page-market">
+  <div class="nav-bar transparent">
+    <div class="nav-title">数字资产</div>
+    <div class="nav-right"></div>
+  </div>
+
+  <div class="search-box">
+    <div class="search-icon"></div>
+    <input class="search-input" placeholder="搜索航天文创作品" />
+  </div>
+
+  <div class="categories">
+    <div class="categories-inner" id="categoryTabs">
+      <div class="category category--active" data-cat="all">全部</div>
+      <div class="category" data-cat="image">数字图片</div>
+      <div class="category" data-cat="model">3D模型</div>
+      <div class="category" data-cat="audio">音效</div>
+      <div class="category" data-cat="template">模板</div>
+    </div>
+  </div>
+
+  <div class="filters">
+    <div class="filter filter--active" data-filter="latest">最新</div>
+    <div class="filter" data-filter="hot">最热</div>
+    <div class="filter" data-filter="price">
+      价格
+      <div class="filter-arrows">
+        <div class="filter-arrow filter-arrow--up"></div>
+        <div class="filter-arrow filter-arrow--down filter-arrow--active"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="market-list" id="marketList"></div>
+
+  <div class="fab">
+    <div class="fab-icon"></div>
+    <span class="fab-text">发布作品</span>
+  </div>
+</div>
+
+<!-- ==================== 协同共创 ==================== -->
+<div class="page" id="page-challenge">
+  <div class="nav-bar transparent">
+    <div class="nav-title">协同共创</div>
+    <div class="nav-right"></div>
+  </div>
+
+  <div class="challenge-tabs" id="challengeTabs">
+    <div class="challenge-tab challenge-tab--active" data-tab="ongoing">进行中</div>
+    <div class="challenge-tab" data-tab="upcoming">即将开始</div>
+    <div class="challenge-tab" data-tab="ended">已结束</div>
+  </div>
+
+  <div class="challenge-list" id="challengeList"></div>
+</div>
+
+<!-- ==================== 个人中心 ==================== -->
+<div class="page" id="page-profile">
+  <div class="nav-bar transparent">
+    <div class="nav-title">个人中心</div>
+    <div class="nav-right">
+      <div class="setting-icon"></div>
+    </div>
+  </div>
+
+  <div class="profile-header">
+    <div class="profile-stars" id="profileStars"></div>
+    <div class="profile-planet profile-planet--1"></div>
+    <div class="profile-planet profile-planet--2"></div>
+    <div class="profile-user">
+      <div class="avatar-wrap">
+        <div class="avatar-ring"></div>
+        <div class="avatar"><div class="avatar-icon"></div></div>
+      </div>
+      <div class="user-info">
+        <div class="nickname">星际设计师</div>
+        <div class="role-tag role-tag--designer">设计师</div>
+      </div>
+      <div class="switch-role">切换角色</div>
+    </div>
+  </div>
+
+  <div class="profile-stats">
+    <div class="profile-stat">
+      <div class="profile-stat-value">12</div>
+      <div class="profile-stat-label">作品数</div>
+    </div>
+    <div class="profile-stat-divider"></div>
+    <div class="profile-stat">
+      <div class="profile-stat-value">¥2580</div>
+      <div class="profile-stat-label">销售额</div>
+    </div>
+    <div class="profile-stat-divider"></div>
+    <div class="profile-stat">
+      <div class="profile-stat-value">1024</div>
+      <div class="profile-stat-label">获赞数</div>
+    </div>
+  </div>
+
+  <div class="profile-section">
+    <div class="profile-grid">
+      <div class="profile-grid-item">
+        <div class="profile-grid-icon profile-grid-icon--works"><div class="profile-grid-icon-inner profile-grid-icon-inner--works"></div></div>
+        <div class="profile-grid-text">我的作品</div>
+      </div>
+      <div class="profile-grid-item">
+        <div class="profile-grid-icon profile-grid-icon--orders"><div class="profile-grid-icon-inner profile-grid-icon-inner--orders"></div></div>
+        <div class="profile-grid-text">我的订单</div>
+      </div>
+      <div class="profile-grid-item">
+        <div class="profile-grid-icon profile-grid-icon--favorites"><div class="profile-grid-icon-inner profile-grid-icon-inner--favorites"></div></div>
+        <div class="profile-grid-text">我的收藏</div>
+      </div>
+      <div class="profile-grid-item">
+        <div class="profile-grid-icon profile-grid-icon--cert"><div class="profile-grid-icon-inner profile-grid-icon-inner--cert"></div></div>
+        <div class="profile-grid-text">我的存证</div>
+      </div>
+      <div class="profile-grid-item">
+        <div class="profile-grid-icon profile-grid-icon--ar"><div class="profile-grid-icon-inner profile-grid-icon-inner--ar"></div></div>
+        <div class="profile-grid-text">AR体验管理</div>
+      </div>
+      <div class="profile-grid-item">
+        <div class="profile-grid-icon profile-grid-icon--copyright"><div class="profile-grid-icon-inner profile-grid-icon-inner--copyright"></div></div>
+        <div class="profile-grid-text">版权保护</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="profile-section">
+    <div class="profile-list">
+      <div class="profile-list-item">
+        <div class="profile-list-icon profile-list-icon--lang"></div>
+        <div class="profile-list-text">语言</div>
+        <div class="profile-list-value">中文</div>
+        <div class="profile-list-arrow"></div>
+      </div>
+      <div class="profile-list-item">
+        <div class="profile-list-icon profile-list-icon--about"></div>
+        <div class="profile-list-text">关于我们</div>
+        <div class="profile-list-arrow"></div>
+      </div>
+      <div class="profile-list-item">
+        <div class="profile-list-icon profile-list-icon--feedback"></div>
+        <div class="profile-list-text">意见反馈</div>
+        <div class="profile-list-arrow"></div>
+      </div>
+      <div class="profile-list-item">
+        <div class="profile-list-icon profile-list-icon--logout"></div>
+        <div class="profile-list-text profile-list-text--logout">退出登录</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div>
+
+<div class="tab-bar">
+  <div class="tab-item active" data-page="home">
+    <div class="tab-icon tab-icon-home"></div>
+    <span class="tab-label">首页</span>
+  </div>
+  <div class="tab-item" data-page="workshop">
+    <div class="tab-icon tab-icon-workshop"></div>
+    <span class="tab-label">创作</span>
+  </div>
+  <div class="tab-item" data-page="market">
+    <div class="tab-icon tab-icon-market"></div>
+    <span class="tab-label">市场</span>
+  </div>
+  <div class="tab-item" data-page="challenge">
+    <div class="tab-icon tab-icon-challenge"></div>
+    <span class="tab-label">共创</span>
+  </div>
+  <div class="tab-item" data-page="profile">
+    <div class="tab-icon tab-icon-profile"></div>
+    <span class="tab-label">我的</span>
+  </div>
+</div>
+
+</div>
+</div>
+
+<script>
+(function(){
+
+var coverGradients = [
+  'linear-gradient(135deg, #0d1b3e 0%, #1a0e4a 50%, #2d1065 100%)',
+  'linear-gradient(135deg, #0a1e3e 0%, #0e2a4a 50%, #0d3d5e 100%)',
+  'linear-gradient(135deg, #1a1e0e 0%, #2a2a0e 50%, #3d3d0d 100%)',
+  'linear-gradient(135deg, #1e0e3e 0%, #2a1a4a 50%, #3d2d0d 100%)',
+  'linear-gradient(135deg, #0e2a1e 0%, #1a4a2a 50%, #0d3d2d 100%)',
+  'linear-gradient(135deg, #2a0e1e 0%, #4a1a2a 50%, #3d0d2d 100%)',
+  'linear-gradient(135deg, #0e1e2a 0%, #1a2a4a 50%, #0d2d3d 100%)',
+  'linear-gradient(135deg, #2a2a0e 0%, #4a4a1a 50%, #3d3d0d 100%)'
+];
+
+var coverIcons = ['🚀','🛰️','🧑‍🚀','🌙','⭐','🌍','🔭','💫'];
+
+function createStars(container, count){
+  for(var i=0;i<count;i++){
+    var star=document.createElement('div');
+    star.className='star';
+    var size=1+Math.random()*2;
+    star.style.cssText='width:'+size+'px;height:'+size+'px;top:'+Math.random()*100+'%;left:'+Math.random()*100+'%;--dur:'+(2+Math.random()*3)+'s;--delay:'+Math.random()*3+'s;';
+    container.appendChild(star);
+  }
+}
+
+createStars(document.getElementById('starsBg'),60);
+
+var profileStars=document.getElementById('profileStars');
+for(var i=0;i<30;i++){
+  var star=document.createElement('div');
+  star.className='profile-star';
+  var size=1+Math.random()*2;
+  star.style.cssText='width:'+size+'px;height:'+size+'px;top:'+Math.random()*100+'%;left:'+Math.random()*100+'%;--dur:'+(2+Math.random()*3)+'s;--delay:'+Math.random()*3+'s;';
+  profileStars.appendChild(star);
+}
+
+function createAssetCard(item, idx){
+  var gradIdx = idx % coverGradients.length;
+  var iconIdx = idx % coverIcons.length;
+  var priceClass = item.priceMode === 'free' ? 'asset-card-price--free' : item.priceMode === 'paid' ? 'asset-card-price--paid' : 'asset-card-price--license';
+  var priceText = item.priceMode === 'free' ? '免费' : item.priceMode === 'paid' ? '¥'+item.price : '授权';
+  return '<div class="asset-card">'+
+    '<div class="asset-card-cover">'+
+      '<div class="asset-card-cover-bg cover-art" style="background:'+coverGradients[gradIdx]+'">'+
+        '<div class="orbit" style="width:60px;height:60px;top:10px;right:-10px;"></div>'+
+        '<span style="font-size:36px;filter:drop-shadow(0 0 6px rgba(0,212,255,0.3))">'+coverIcons[iconIdx]+'</span>'+
+      '</div>'+
+      '<div class="asset-card-price '+priceClass+'">'+priceText+'</div>'+
+    '</div>'+
+    '<div class="asset-card-info">'+
+      '<div class="asset-card-title">'+item.title+'</div>'+
+      '<div class="asset-card-author">'+item.author+'</div>'+
+      '<div class="asset-card-likes"><div class="asset-card-likes-icon"></div> '+item.likes+'</div>'+
+    '</div>'+
+  '</div>';
+}
+
+var featuredData = [
+  {title:'神舟飞船数字徽章',author:'航天设计师A',priceMode:'free',price:0,likes:328},
+  {title:'火星基地3D模型',author:'星际工作室',priceMode:'paid',price:29.9,likes:256},
+  {title:'嫦娥探月插画',author:'月宫创意',priceMode:'free',price:0,likes:189},
+  {title:'北斗导航标识',author:'星辰设计',priceMode:'license',price:99,likes:412},
+  {title:'天问一号概念图',author:'深空视觉',priceMode:'paid',price:19.9,likes:167}
+];
+
+var featuredHtml='';
+featuredData.forEach(function(item,i){
+  featuredHtml+=createAssetCard(item,i);
+});
+document.getElementById('featuredList').innerHTML=featuredHtml;
+
+var templateData = [
+  {name:'任务标识模板',cat:'任务标识',dl:1280},
+  {name:'火箭模型模板',cat:'火箭模型',dl:956},
+  {name:'卫星模型模板',cat:'卫星模型',dl:742},
+  {name:'宇航员模板',cat:'宇航员',dl:2100},
+  {name:'空间站模板',cat:'空间站',dl:680}
+];
+
+var templateHtml='';
+templateData.forEach(function(item,i){
+  var gradIdx=i%coverGradients.length;
+  var iconIdx=(i+2)%coverIcons.length;
+  templateHtml+='<div class="template-card">'+
+    '<div class="template-card-cover cover-art" style="background:'+coverGradients[gradIdx]+'">'+
+      '<div class="orbit" style="width:50px;height:50px;top:5px;right:-5px;"></div>'+
+      '<span style="font-size:30px;filter:drop-shadow(0 0 6px rgba(255,171,0,0.3))">'+coverIcons[iconIdx]+'</span>'+
+    '</div>'+
+    '<div class="template-card-info">'+
+      '<div class="template-card-name">'+item.name+'</div>'+
+      '<div class="template-card-meta">'+
+        '<span class="template-card-cat">'+item.cat+'</span>'+
+        '<span class="template-card-dl">'+item.dl+'次下载</span>'+
+      '</div>'+
+    '</div>'+
+  '</div>';
+});
+document.getElementById('templateList').innerHTML=templateHtml;
+
+var latestData = [
+  {title:'天宫空间站全景',author:'宇宙画师',priceMode:'paid',price:19.9,likes:156},
+  {title:'长征火箭数字藏品',author:'火箭工厂',priceMode:'free',price:0,likes:98},
+  {title:'太空行走3D场景',author:'深空视觉',priceMode:'license',price:199,likes:267},
+  {title:'星链卫星组网图',author:'轨道设计',priceMode:'free',price:0,likes:134},
+  {title:'月球车概念设计',author:'探月工坊',priceMode:'paid',price:39.9,likes:201},
+  {title:'银河系全景图',author:'深空摄影',priceMode:'paid',price:19.9,likes:423}
+];
+
+var latestHtml='';
+latestData.forEach(function(item,i){
+  latestHtml+='<div class="grid-item">'+createAssetCard(item,i+3)+'</div>';
+});
+document.getElementById('latestGrid').innerHTML=latestHtml;
+
+var recentStyles = ['写实风格','科技风格','卡通风格','水墨风格','赛博朋克'];
+var recentHtml='';
+for(var i=0;i<5;i++){
+  var gradIdx=i%coverGradients.length;
+  var iconIdx=(i+1)%coverIcons.length;
+  recentHtml+='<div class="recent-item">'+
+    '<div class="recent-item-bg cover-art" style="background:'+coverGradients[gradIdx]+'">'+
+      '<span style="font-size:32px;filter:drop-shadow(0 0 6px rgba(124,77,255,0.3))">'+coverIcons[iconIdx]+'</span>'+
+    '</div>'+
+    '<div class="recent-item-overlay"><span class="recent-item-style">'+recentStyles[i]+'</span></div>'+
+  '</div>';
+}
+document.getElementById('recentList').innerHTML=recentHtml;
+
+var marketData = [
+  {title:'星际穿越概念图',author:'宇宙画师',priceMode:'free',price:0,likes:128,cat:'image'},
+  {title:'空间站3D模型',author:'航天建模师',priceMode:'paid',price:29.9,likes:256,cat:'model'},
+  {title:'火箭发射音效',author:'声波实验室',priceMode:'paid',price:9.9,likes:89,cat:'audio'},
+  {title:'任务标识模板',author:'设计工坊',priceMode:'free',price:0,likes:342,cat:'template'},
+  {title:'月球表面纹理',author:'星际画师',priceMode:'license',price:99,likes:67,cat:'image'},
+  {title:'宇航员角色模型',author:'3D宇宙',priceMode:'paid',price:49.9,likes:198,cat:'model'},
+  {title:'太空氛围音效包',author:'声波实验室',priceMode:'free',price:0,likes:156,cat:'audio'},
+  {title:'银河系全景图',author:'深空摄影',priceMode:'paid',price:19.9,likes:423,cat:'image'},
+  {title:'卫星3D模型',author:'航天建模师',priceMode:'license',price:199,likes:87,cat:'model'},
+  {title:'航天器UI模板',author:'设计工坊',priceMode:'free',price:0,likes:211,cat:'template'}
+];
+
+function renderMarketList(){
+  var leftHtml='',rightHtml='';
+  marketData.forEach(function(item,i){
+    var card=createAssetCard(item,i);
+    if(i%2===0) leftHtml+=card;
+    else rightHtml+=card;
+  });
+  document.getElementById('marketList').innerHTML='<div class="market-column">'+leftHtml+'</div><div class="market-column">'+rightHtml+'</div>';
+}
+renderMarketList();
+
+var challengeData = {
+  ongoing: [
+    {title:'航天器外观设计挑战赛',status:'ongoing',statusText:'进行中',participants:1286,prize:50000,grad:0},
+    {title:'月球基地概念设计大赛',status:'ongoing',statusText:'进行中',participants:856,prize:30000,grad:1},
+    {title:'太空站内饰创意赛',status:'ongoing',statusText:'进行中',participants:632,prize:25000,grad:2}
+  ],
+  upcoming: [
+    {title:'火星探测车造型设计',status:'upcoming',statusText:'即将开始',participants:0,prize:40000,grad:3},
+    {title:'星际飞船涂装设计赛',status:'upcoming',statusText:'即将开始',participants:0,prize:35000,grad:4}
+  ],
+  ended: [
+    {title:'宇航服时尚设计大赛',status:'ended',statusText:'已结束',participants:2560,prize:60000,grad:5},
+    {title:'2025航天标识设计大赛',status:'ended',statusText:'已结束',participants:1890,prize:50000,grad:6}
+  ]
+};
+
+function renderChallengeList(tab){
+  var list=challengeData[tab]||[];
+  var html='';
+  list.forEach(function(item){
+    var iconIdx=item.grad%coverIcons.length;
+    html+='<div class="challenge-card">'+
+      '<div class="challenge-card-cover cover-art" style="background:'+coverGradients[item.grad%coverGradients.length]+'">'+
+        '<div class="orbit" style="width:70px;height:70px;top:5px;right:-15px;"></div>'+
+        '<span style="font-size:40px;filter:drop-shadow(0 0 8px rgba(0,212,255,0.3))">'+coverIcons[iconIdx]+'</span>'+
+        '<div class="challenge-card-status challenge-card-status--'+item.status+'">'+item.statusText+'</div>'+
+      '</div>'+
+      '<div class="challenge-card-info">'+
+        '<div class="challenge-card-title">'+item.title+'</div>'+
+        '<div class="challenge-card-meta">'+
+          '<span class="challenge-card-participants">'+(item.participants>0?item.participants+'人参与':'敬请期待')+'</span>'+
+          '<span class="challenge-card-prize">¥'+item.prize.toLocaleString()+'</span>'+
+        '</div>'+
+      '</div>'+
+    '</div>';
+  });
+  document.getElementById('challengeList').innerHTML=html;
+}
+renderChallengeList('ongoing');
+
+var tabs=document.querySelectorAll('.tab-item');
+var pages=document.querySelectorAll('.page');
+
+tabs.forEach(function(tab){
+  tab.addEventListener('click',function(){
+    var pageName=this.getAttribute('data-page');
+    tabs.forEach(function(t){t.classList.remove('active')});
+    this.classList.add('active');
+    pages.forEach(function(p){p.classList.remove('active')});
+    document.getElementById('page-'+pageName).classList.add('active');
+  });
+});
+
+var categoryTabs=document.getElementById('categoryTabs');
+categoryTabs.addEventListener('click',function(e){
+  var cat=e.target.closest('.category');
+  if(!cat) return;
+  categoryTabs.querySelectorAll('.category').forEach(function(c){c.classList.remove('category--active')});
+  cat.classList.add('category--active');
+});
+
+var filterBtns=document.querySelectorAll('.filter');
+filterBtns.forEach(function(btn){
+  btn.addEventListener('click',function(){
+    filterBtns.forEach(function(f){f.classList.remove('filter--active')});
+    this.classList.add('filter--active');
+  });
+});
+
+var challengeTabsEl=document.getElementById('challengeTabs');
+challengeTabsEl.addEventListener('click',function(e){
+  var tab=e.target.closest('.challenge-tab');
+  if(!tab) return;
+  challengeTabsEl.querySelectorAll('.challenge-tab').forEach(function(t){t.classList.remove('challenge-tab--active')});
+  tab.classList.add('challenge-tab--active');
+  renderChallengeList(tab.getAttribute('data-tab'));
+});
+
+})();
+</script>
+</body>
+</html>

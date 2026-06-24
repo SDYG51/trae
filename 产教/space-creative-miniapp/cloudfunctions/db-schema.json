@@ -1,0 +1,278 @@
+{
+  "version": "1.0.0",
+  "description": "航天创意小程序数据库Schema定义",
+  "collections": {
+    "users": {
+      "description": "用户表",
+      "fields": {
+        "_id": { "type": "string", "description": "系统自动生成的记录ID" },
+        "openid": { "type": "string", "required": true, "description": "微信openid", "index": true },
+        "nickname": { "type": "string", "defaultValue": "航天创作者", "description": "用户昵称" },
+        "avatar": { "type": "string", "description": "头像URL" },
+        "phone": { "type": "string", "description": "手机号" },
+        "role": { "type": "enum", "enumValues": ["designer", "brand"], "defaultValue": "designer", "description": "角色：designer-设计师, brand-品牌方" },
+        "createdAt": { "type": "date", "defaultValue": "serverDate", "description": "创建时间" }
+      },
+      "indexes": [
+        { "name": "openid_index", "fields": ["openid"], "unique": true }
+      ]
+    },
+    "assets": {
+      "description": "数字资产表",
+      "fields": {
+        "_id": { "type": "string", "description": "系统自动生成的记录ID" },
+        "title": { "type": "string", "required": true, "description": "资产标题" },
+        "description": { "type": "string", "description": "资产描述" },
+        "category": { "type": "enum", "enumValues": ["image", "model", "audio", "template"], "required": true, "description": "分类：image-图片, model-3D模型, audio-音频, template-模板" },
+        "coverUrl": { "type": "string", "required": true, "description": "封面图URL" },
+        "fileUrls": { "type": "array", "itemType": "string", "description": "文件URL列表" },
+        "priceType": { "type": "enum", "enumValues": ["free", "paid", "license"], "required": true, "description": "价格类型：free-免费, paid-付费, license-授权" },
+        "price": { "type": "number", "defaultValue": 0, "description": "价格（分）" },
+        "licenseType": { "type": "string", "description": "授权类型" },
+        "authorId": { "type": "string", "required": true, "description": "作者openid", "index": true },
+        "tags": { "type": "array", "itemType": "string", "description": "标签列表" },
+        "likes": { "type": "number", "defaultValue": 0, "description": "点赞数" },
+        "downloads": { "type": "number", "defaultValue": 0, "description": "下载数" },
+        "views": { "type": "number", "defaultValue": 0, "description": "浏览数" },
+        "status": { "type": "enum", "enumValues": ["draft", "published", "offline"], "defaultValue": "published", "description": "状态" },
+        "createdAt": { "type": "date", "defaultValue": "serverDate", "description": "创建时间" }
+      },
+      "indexes": [
+        { "name": "author_index", "fields": ["authorId"] },
+        { "name": "category_index", "fields": ["category"] },
+        { "name": "status_index", "fields": ["status"] },
+        { "name": "likes_index", "fields": ["likes"], "order": "desc" }
+      ]
+    },
+    "orders": {
+      "description": "订单表",
+      "fields": {
+        "_id": { "type": "string", "description": "系统自动生成的记录ID" },
+        "buyerId": { "type": "string", "required": true, "description": "买家openid", "index": true },
+        "sellerId": { "type": "string", "required": true, "description": "卖家openid", "index": true },
+        "assetId": { "type": "string", "required": true, "description": "资产ID", "index": true },
+        "amount": { "type": "number", "required": true, "description": "金额（分）" },
+        "status": { "type": "enum", "enumValues": ["pending", "paid", "completed", "refunded", "cancelled"], "defaultValue": "pending", "description": "订单状态" },
+        "payTime": { "type": "date", "description": "支付时间" },
+        "createdAt": { "type": "date", "defaultValue": "serverDate", "description": "创建时间" }
+      },
+      "indexes": [
+        { "name": "buyer_index", "fields": ["buyerId"] },
+        { "name": "seller_index", "fields": ["sellerId"] },
+        { "name": "asset_buyer_index", "fields": ["assetId", "buyerId"] }
+      ]
+    },
+    "challenges": {
+      "description": "挑战赛表",
+      "fields": {
+        "_id": { "type": "string", "description": "系统自动生成的记录ID" },
+        "title": { "type": "string", "required": true, "description": "挑战赛标题" },
+        "description": { "type": "string", "required": true, "description": "挑战赛描述" },
+        "coverUrl": { "type": "string", "description": "封面图URL" },
+        "organizerId": { "type": "string", "required": true, "description": "主办方openid", "index": true },
+        "startDate": { "type": "date", "required": true, "description": "开始时间" },
+        "endDate": { "type": "date", "required": true, "description": "结束时间" },
+        "prize": { "type": "string", "description": "奖品描述" },
+        "rules": { "type": "string", "description": "规则说明" },
+        "participants": { "type": "array", "itemType": "string", "description": "参与者openid列表" },
+        "status": { "type": "enum", "enumValues": ["upcoming", "active", "ended"], "defaultValue": "active", "description": "状态" },
+        "createdAt": { "type": "date", "defaultValue": "serverDate", "description": "创建时间" }
+      },
+      "indexes": [
+        { "name": "status_index", "fields": ["status"] },
+        { "name": "organizer_index", "fields": ["organizerId"] }
+      ]
+    },
+    "submissions": {
+      "description": "投稿表",
+      "fields": {
+        "_id": { "type": "string", "description": "系统自动生成的记录ID" },
+        "challengeId": { "type": "string", "required": true, "description": "挑战赛ID", "index": true },
+        "userId": { "type": "string", "required": true, "description": "投稿者openid", "index": true },
+        "assetId": { "type": "string", "required": true, "description": "关联资产ID" },
+        "votes": { "type": "number", "defaultValue": 0, "description": "票数" },
+        "description": { "type": "string", "description": "投稿说明" },
+        "createdAt": { "type": "date", "defaultValue": "serverDate", "description": "创建时间" }
+      },
+      "indexes": [
+        { "name": "challenge_index", "fields": ["challengeId"] },
+        { "name": "user_challenge_index", "fields": ["challengeId", "userId"], "unique": true },
+        { "name": "votes_index", "fields": ["votes"], "order": "desc" }
+      ]
+    },
+    "aigc_history": {
+      "description": "AIGC生成历史表",
+      "fields": {
+        "_id": { "type": "string", "description": "系统自动生成的记录ID" },
+        "userId": { "type": "string", "required": true, "description": "用户openid", "index": true },
+        "prompt": { "type": "string", "required": true, "description": "生成提示词" },
+        "style": { "type": "string", "required": true, "description": "风格ID" },
+        "styleName": { "type": "string", "description": "风格名称" },
+        "imageUrl": { "type": "string", "description": "生成图片URL" },
+        "taskId": { "type": "string", "description": "百度API任务ID" },
+        "createdAt": { "type": "date", "defaultValue": "serverDate", "description": "创建时间" }
+      },
+      "indexes": [
+        { "name": "user_index", "fields": ["userId"] },
+        { "name": "style_index", "fields": ["style"] }
+      ]
+    },
+    "ar_links": {
+      "description": "AR链接表",
+      "fields": {
+        "_id": { "type": "string", "description": "系统自动生成的记录ID" },
+        "userId": { "type": "string", "required": true, "description": "用户openid", "index": true },
+        "modelUrl": { "type": "string", "required": true, "description": "3D模型文件URL" },
+        "arLink": { "type": "string", "description": "AR查看链接" },
+        "embedCode": { "type": "string", "description": "嵌入代码" },
+        "linkId": { "type": "string", "description": "链接唯一标识" },
+        "enableAR": { "type": "boolean", "defaultValue": true, "description": "是否启用AR" },
+        "enableVR": { "type": "boolean", "defaultValue": false, "description": "是否启用VR" },
+        "status": { "type": "enum", "enumValues": ["active", "expired", "disabled"], "defaultValue": "active", "description": "状态" },
+        "createdAt": { "type": "date", "defaultValue": "serverDate", "description": "创建时间" }
+      },
+      "indexes": [
+        { "name": "user_index", "fields": ["userId"] },
+        { "name": "status_index", "fields": ["status"] }
+      ]
+    },
+    "certifications": {
+      "description": "存证表",
+      "fields": {
+        "_id": { "type": "string", "description": "系统自动生成的记录ID" },
+        "assetId": { "type": "string", "required": true, "description": "资产ID", "index": true },
+        "userId": { "type": "string", "required": true, "description": "用户openid", "index": true },
+        "txHash": { "type": "string", "description": "区块链交易哈希" },
+        "certTime": { "type": "date", "description": "存证时间" },
+        "chainInfo": {
+          "type": "object",
+          "description": "链上信息",
+          "fields": {
+            "chain": { "type": "string", "description": "链名称" },
+            "blockHeight": { "type": "string", "description": "区块高度" },
+            "blockHash": { "type": "string", "description": "区块哈希" },
+            "certNo": { "type": "string", "description": "存证编号" }
+          }
+        },
+        "status": { "type": "enum", "enumValues": ["pending", "confirmed", "failed"], "defaultValue": "pending", "description": "存证状态" },
+        "certData": { "type": "object", "description": "存证原始数据" }
+      },
+      "indexes": [
+        { "name": "asset_index", "fields": ["assetId"] },
+        { "name": "user_index", "fields": ["userId"] },
+        { "name": "asset_status_index", "fields": ["assetId", "status"] }
+      ]
+    },
+    "monitors": {
+      "description": "监测表",
+      "fields": {
+        "_id": { "type": "string", "description": "系统自动生成的记录ID" },
+        "assetId": { "type": "string", "required": true, "description": "资产ID", "index": true },
+        "userId": { "type": "string", "required": true, "description": "用户openid", "index": true },
+        "keywords": { "type": "array", "itemType": "string", "description": "监测关键词" },
+        "platforms": { "type": "array", "itemType": "string", "description": "监测平台" },
+        "status": { "type": "enum", "enumValues": ["active", "paused", "stopped"], "defaultValue": "active", "description": "监测状态" },
+        "results": {
+          "type": "array",
+          "description": "监测结果列表",
+          "itemType": "object",
+          "itemFields": {
+            "url": { "type": "string", "description": "侵权页面URL" },
+            "title": { "type": "string", "description": "侵权内容标题" },
+            "platform": { "type": "string", "description": "发现平台" },
+            "screenshotUrl": { "type": "string", "description": "截图URL" },
+            "foundAt": { "type": "date", "description": "发现时间" },
+            "similarity": { "type": "number", "description": "相似度" },
+            "evidence": {
+              "type": "object",
+              "description": "取证信息",
+              "fields": {
+                "hash": { "type": "string", "description": "取证哈希" },
+                "status": { "type": "string", "description": "取证状态" },
+                "collectTime": { "type": "date", "description": "取证时间" }
+              }
+            }
+          }
+        },
+        "startedAt": { "type": "date", "description": "开始监测时间" },
+        "createdAt": { "type": "date", "defaultValue": "serverDate", "description": "创建时间" }
+      },
+      "indexes": [
+        { "name": "asset_user_index", "fields": ["assetId", "userId"] },
+        { "name": "status_index", "fields": ["status"] }
+      ]
+    },
+    "templates": {
+      "description": "模板表",
+      "fields": {
+        "_id": { "type": "string", "description": "系统自动生成的记录ID" },
+        "name": { "type": "string", "required": true, "description": "模板名称" },
+        "category": { "type": "string", "required": true, "description": "模板分类", "index": true },
+        "coverUrl": { "type": "string", "description": "封面图URL" },
+        "templateUrl": { "type": "string", "required": true, "description": "模板文件URL" },
+        "tags": { "type": "array", "itemType": "string", "description": "标签列表" },
+        "downloads": { "type": "number", "defaultValue": 0, "description": "下载数" },
+        "createdAt": { "type": "date", "defaultValue": "serverDate", "description": "创建时间" }
+      },
+      "indexes": [
+        { "name": "category_index", "fields": ["category"] },
+        { "name": "downloads_index", "fields": ["downloads"], "order": "desc" }
+      ]
+    },
+    "verify_codes": {
+      "description": "验证码表（辅助集合）",
+      "fields": {
+        "_id": { "type": "string", "description": "系统自动生成的记录ID" },
+        "phone": { "type": "string", "required": true, "description": "手机号", "index": true },
+        "code": { "type": "string", "required": true, "description": "验证码" },
+        "used": { "type": "boolean", "defaultValue": false, "description": "是否已使用" },
+        "expireAt": { "type": "date", "required": true, "description": "过期时间" },
+        "createdAt": { "type": "date", "defaultValue": "serverDate", "description": "创建时间" }
+      },
+      "indexes": [
+        { "name": "phone_index", "fields": ["phone"] }
+      ]
+    },
+    "asset_likes": {
+      "description": "资产点赞表（辅助集合）",
+      "fields": {
+        "_id": { "type": "string", "description": "系统自动生成的记录ID" },
+        "userId": { "type": "string", "required": true, "description": "用户openid" },
+        "assetId": { "type": "string", "required": true, "description": "资产ID" },
+        "createdAt": { "type": "date", "defaultValue": "serverDate", "description": "创建时间" }
+      },
+      "indexes": [
+        { "name": "user_asset_index", "fields": ["userId", "assetId"], "unique": true }
+      ]
+    },
+    "challenge_votes": {
+      "description": "挑战赛投票表（辅助集合）",
+      "fields": {
+        "_id": { "type": "string", "description": "系统自动生成的记录ID" },
+        "userId": { "type": "string", "required": true, "description": "用户openid" },
+        "submissionId": { "type": "string", "required": true, "description": "投稿ID" },
+        "createdAt": { "type": "date", "defaultValue": "serverDate", "description": "创建时间" }
+      },
+      "indexes": [
+        { "name": "user_submission_index", "fields": ["userId", "submissionId"], "unique": true }
+      ]
+    },
+    "ar_models": {
+      "description": "AR模型表（辅助集合）",
+      "fields": {
+        "_id": { "type": "string", "description": "系统自动生成的记录ID" },
+        "userId": { "type": "string", "required": true, "description": "用户openid", "index": true },
+        "modelName": { "type": "string", "required": true, "description": "模型名称" },
+        "description": { "type": "string", "description": "模型描述" },
+        "modelUrl": { "type": "string", "required": true, "description": "模型文件URL" },
+        "format": { "type": "string", "defaultValue": "glb", "description": "模型格式" },
+        "fileSize": { "type": "number", "defaultValue": 0, "description": "文件大小（字节）" },
+        "status": { "type": "enum", "enumValues": ["uploaded", "processing", "ready", "failed"], "defaultValue": "uploaded", "description": "状态" },
+        "createdAt": { "type": "date", "defaultValue": "serverDate", "description": "创建时间" }
+      },
+      "indexes": [
+        { "name": "user_index", "fields": ["userId"] }
+      ]
+    }
+  }
+}
